@@ -52,7 +52,13 @@ app.use(express.json({ limit: '10mb' }));
 
 // Production mode uses authenticated Supabase APIs. SQLite routes below remain the explicitly labeled demo fallback.
 const supabaseRouter = createSupabaseRouter();
-if (supabaseRouter) app.use('/api', supabaseRouter);
+if (supabaseRouter) {
+  app.use('/api', supabaseRouter);
+  // Never fall through to the legacy SQLite API when production Supabase mode is enabled.
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'Unknown EchoMind API route.' });
+  });
+}
 
 // Allowed audio MIME types and extensions
 const ALLOWED_AUDIO_EXTENSIONS = new Set([
