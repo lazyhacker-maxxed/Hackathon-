@@ -21,6 +21,8 @@ export function ConsentCaptureModal({
   const [title, setTitle] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [language, setLanguage] = useState<'auto' | 'en' | 'hi'>('auto');
+  const [deleteAudioAfterProcessing, setDeleteAudioAfterProcessing] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [stageMessage, setStageMessage] = useState('');
@@ -58,6 +60,8 @@ export function ConsentCaptureModal({
           file: selectedFile,
           title: title.trim() || 'Uploaded Meeting Recording',
           consentAccepted,
+          language,
+          deleteAudioAfterProcessing,
         });
         onUploaded(detail);
       } catch (err) {
@@ -72,6 +76,8 @@ export function ConsentCaptureModal({
         const meeting = await startLiveMeeting({
           title: title.trim() || `Live Meeting — ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
           consentAccepted,
+          language,
+          deleteAudioAfterProcessing,
         });
         onLiveStarted(meeting);
       } catch (err) {
@@ -172,6 +178,21 @@ export function ConsentCaptureModal({
             />
           </div>
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="meeting-language" className="mb-1.5 block text-sm font-medium text-slate-300">Spoken language</label>
+              <select id="meeting-language" value={language} disabled={submitting} onChange={(e) => setLanguage(e.target.value as 'auto' | 'en' | 'hi')} className="w-full rounded-lg border border-white/10 bg-[#0A0D15] px-3 py-2.5 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+                <option value="auto">Auto Detect (English / Hindi / Hinglish)</option>
+                <option value="en">English</option>
+                <option value="hi">Hindi (Devanagari)</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-2.5 self-end rounded-lg border border-white/8 bg-[#0B0E17] p-3 text-xs text-slate-300">
+              <input type="checkbox" checked={deleteAudioAfterProcessing} disabled={submitting} onChange={(e) => setDeleteAudioAfterProcessing(e.target.checked)} className="h-4 w-4 rounded border-white/20 bg-[#0A0D15] text-indigo-600 focus:ring-indigo-500" />
+              Delete original audio after processing
+            </label>
+          </div>
+
           {mode === 'upload' ? (
             <div>
               <span className="block text-sm font-medium text-slate-300 mb-1.5">
@@ -260,7 +281,7 @@ export function ConsentCaptureModal({
                 <ShieldCheck className="h-3.5 w-3.5 text-indigo-400" />
                 Recording &amp; Processing Consent:
               </span>
-              I confirm all meeting participants have been notified and consent to audio capture, AI transcription, and action extraction. Recordings are stored locally in this workspace and can be permanently deleted anytime.
+              I confirm all meeting participants have been notified and consent to audio capture, AI transcription, and action extraction. Audio is kept in private storage unless I choose deletion after processing; meeting data can be permanently deleted anytime.
             </span>
           </label>
 
