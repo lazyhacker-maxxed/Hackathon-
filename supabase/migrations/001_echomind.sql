@@ -19,7 +19,8 @@ create table if not exists public.meetings (
   error_message text,
   language_preference text not null default 'auto' check (language_preference in ('auto','en','hi')),
   detected_language text,
-  delete_audio_after_processing boolean not null default false
+  delete_audio_after_processing boolean not null default false,
+  unique (id, user_id)
 );
 
 create table if not exists public.transcripts (
@@ -98,6 +99,31 @@ create table if not exists public.unresolved_questions (
 
 create index if not exists unresolved_questions_user_open
   on public.unresolved_questions(user_id, resolved);
+
+-- Composite foreign keys prevent a user from attaching a child row to another user's meeting.
+do $
+begin
+  if not exists (select 1 from pg_constraint where conname = 'transcripts_owner_meeting_fk') then
+    alter table public.transcripts add constraint transcripts_owner_meeting_fk
+      foreign key (meeting_id, user_id) references public.meetings(id, user_id) on delete cascade;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'segments_owner_meeting_fk') then
+    alter table public.transcript_segments add constraint segments_owner_meeting_fk
+      foreign key (meeting_id, user_id) references public.meetings(id, user_id) on delete cascade;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'decisions_owner_meeting_fk') then
+    alter table public.decisions add constraint decisions_owner_meeting_fk
+      foreign key (meeting_id, user_id) references public.meetings(id, user_id) on delete cascade;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'tasks_owner_meeting_fk') then
+    alter table public.action_items add constraint tasks_owner_meeting_fk
+      foreign key (meeting_id, user_id) references public.meetings(id, user_id) on delete cascade;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'questions_owner_meeting_fk') then
+    alter table public.unresolved_questions add constraint questions_owner_meeting_fk
+      foreign key (meeting_id, user_id) references public.meetings(id, user_id) on delete cascade;
+  end if;
+end $;
 
 -- Enable RLS for every user-owned table.
 alter table public.meetings enable row level security;
