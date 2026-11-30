@@ -176,7 +176,7 @@ async function normalizeTranscriptWithLLM(rawText: string): Promise<ParsedSegmen
   const ai = getAiClient();
   const response = await withRetry(() =>
     ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       contents: `Split this verbatim transcript into sequential speaker turns with approximate [MM:SS] timestamps while preserving the exact words.\n\nTranscript:\n${rawText}`,
       config: {
         systemInstruction:
@@ -286,7 +286,7 @@ export async function analyzeMeetingTranscript(
       contents: `Meeting Title: ${meetingTitle ?? 'Untitled Meeting'}\nCurrent Date Reference: ${todayIso}\n\nVerbatim Transcript:\n${formattedTranscript}`,
       config: {
         systemInstruction:
-          'You are EchoMind, a precision meeting intelligence engine. Analyze ONLY the provided verbatim transcript.\n' +
+          'You are EchoMind, a precision multilingual meeting intelligence engine. Analyze ONLY the provided verbatim transcript. Understand Hindi written in Devanagari, English, and natural Hindi-English code-switching (Hinglish). Preserve speaker names and English technical terms.\n' +
           'CRITICAL GROUNDING RULES:\n' +
           '1. NEVER invent task owners, deadlines, or decisions that were not spoken in the transcript.\n' +
           '2. If a task was mentioned without a clear, unambiguous assignee, set owner to "Unassigned" and explain in uncertaintyNote.\n' +
@@ -470,7 +470,7 @@ export async function embedTexts(texts: string[]): Promise<number[][]> {
   const ai = getAiClient();
   const result = await withRetry(() =>
     ai.models.embedContent({
-      model: 'gemini-embedding-2',
+      model: process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-2',
       contents: texts,
     })
   );
@@ -505,7 +505,8 @@ export async function semanticSearchMeetings(
     text: string;
     embedding: number[] | null;
   }>,
-  onSaveEmbedding: (segmentId: string, embedding: number[]) => void
+  onSaveEmbedding: (segmentId: string, embedding: number[]) => void | Promise<void>,
+  answerLanguage: 'auto' | 'en' | 'hi' = 'auto'
 ): Promise<SearchResponse> {
   if (candidates.length === 0) {
     return {
@@ -517,7 +518,51 @@ export async function semanticSearchMeetings(
     };
   }
 
-  // Ensure all candidate segments have embeddings computed via gemini-embedding-2
+  // Explicit local demo fallback: lexical evidence retrieval only. No AI-generated facts.
+  // Unicode tokenization and common Hindi/English equivalents support demo search.
+  if (!process.env.GEMINI_API_KEY) {
+    const stop = new Set(['who','will','the','a','an','is','are','was','were','what','which','to','for','by','on','at','तक','कौन','किसे','को','का','की','के','है','हैं','क्या','करना','सा']);
+    const aliases: Record<string, string[]> = {
+      'प्रेजेंटेशन': ['presentation','deck','प्रस्तुति'],
+      'बुधवार': ['wednesday','wed'],
+      'काम': ['task','work'],
+      'पूरा': ['complete','finish','ready','deliver'],
+      'बनानी': ['prepare','make','create'],
+      'जिम्मेदारी': ['owner','responsible','assigned'],
+      'डेडलाइन': ['deadline','due'],
+      'निर्णय': ['decision','decided'],
+    };
+    const tokens = (query.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((token) => !stop.has(token));
+    const expanded = Array.from(new Set(tokens.flatMap((token) => [token, ...(aliases[token] || [])])));
+    const scored = candidates.map((candidate) => {
+      const haystack = (candidate.speaker + ' ' + candidate.text + ' ' + candidate.meetingTitle).toLowerCase();
+      const hits = expanded.filter((term) => haystack.includes(term));
+      const score = expanded.length ? hits.length / expanded.length : 0;
+      return {
+        segmentId: candidate.segmentId, meetingId: candidate.meetingId,
+        meetingTitle: candidate.meetingTitle, speaker: candidate.speaker,
+        timestamp: candidate.timestamp, seconds: candidate.seconds, text: candidate.text,
+        similarity: Number(score.toFixed(4)),
+      };
+    }).sort((a, b) => b.similarity - a.similarity);
+    const citations = scored.filter((item) => item.similarity > 0).slice(0, 6);
+    const isHindi = answerLanguage === 'hi' || (answerLanguage === 'auto' && /[\u0900-\u097F]/.test(query));
+    const evidence = citations.slice(0, 3).map((item) =>
+      item.meetingTitle + ' · ' + item.timestamp + ' · ' + item.speaker + ': “' + item.text + '”'
+    ).join('\n');
+    const answer = citations.length
+      ? (isHindi ? 'डेमो मीटिंग में मिला प्रासंगिक साक्ष्य:\n' + evidence : 'Relevant evidence in your demo meetings:\n' + evidence)
+      : (isHindi ? 'सहेजी गई डेमो मीटिंग्स में इस प्रश्न का स्पष्ट उत्तर नहीं मिला।' : 'I could not find clear evidence for this question in the saved demo meetings.');
+    return {
+      query, answer,
+      uncertaintyNote: citations.length
+        ? 'Demo mode uses transcript keyword matching, not AI semantic reasoning. Verify the cited original transcript before relying on the result.'
+        : 'No matching transcript evidence was found. No owner or deadline has been inferred.',
+      citations, searchedSegmentsCount: candidates.length,
+    };
+  }
+
+  // Ensure all candidate segments have embeddings computed via Gemini embeddings
   const missing = candidates.filter((c) => !c.embedding || c.embedding.length === 0);
   if (missing.length > 0) {
     // Batch embed in chunks of 20
@@ -573,10 +618,10 @@ export async function semanticSearchMeetings(
   const synthesis = await withRetry(() =>
     ai.models.generateContent({
       model: 'gemini-4-hydrogen',
-      contents: `User Question: ${query}\n\nRetrieved Transcript Excerpts (ordered by semantic relevance):\n${contextText}`,
+      contents: `User Question: ${query}\nAnswer language: ${answerLanguage === 'hi' ? 'Hindi' : answerLanguage === 'en' ? 'English' : 'match the language of the question'}\n\nRetrieved Transcript Excerpts (ordered by semantic relevance):\n${contextText}`,
       config: {
         systemInstruction:
-          'You answer user questions about meetings using ONLY the retrieved transcript excerpts provided. ' +
+          'You answer user questions about meetings using ONLY the retrieved transcript excerpts provided. Understand English, Hindi and Hinglish queries even when transcripts use a different language or script. Answer in the requested language. ' +
           'Always reference specific speakers and [MM:SS] timestamps when answering. ' +
           'If the retrieved excerpts do not contain a clear answer, or if ownership/deadlines/decisions are uncertain or unassigned, explicitly state that in uncertaintyNote and in your answer. Never invent facts.',
         responseMimeType: 'application/json',
