@@ -227,7 +227,7 @@ export function ConsentCaptureModal({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="audio/*,.mp3,.wav,.webm,.m4a,.ogg,.flac"
+                  accept="audio/*,.mp3,.wav,.webm,.m4a,.ogg,.flac,.aac,.mp4"
                   className="hidden"
                   onChange={(e) => handleFilePick(e.target.files?.[0])}
                 />
@@ -250,7 +250,7 @@ export function ConsentCaptureModal({
                       Drop meeting audio here or <span className="text-indigo-400 font-medium">browse files</span>
                     </p>
                     <p className="text-xs text-slate-500">
-                      Supports MP3, WAV, WebM, M4A, OGG up to 50 MB
+                      Supports MP3, WAV, WebM, M4A, OGG, AAC, MP4 up to 25 MB
                     </p>
                   </div>
                 )}
@@ -262,7 +262,7 @@ export function ConsentCaptureModal({
                 Real-Time Microphone Capture
               </p>
               <p className="text-xs text-slate-400 leading-relaxed">
-                EchoMind streams microphone audio for live timestamped transcription and extracts decisions, owners, and open questions as the meeting unfolds. You can also tag active speakers during the call.
+                EchoMind records microphone audio in your browser. When you stop, the recording is uploaded for timestamped transcription and meeting analysis. You can label speakers during the session.
               </p>
             </div>
           )}
@@ -281,7 +281,7 @@ export function ConsentCaptureModal({
                 <ShieldCheck className="h-3.5 w-3.5 text-indigo-400" />
                 Recording &amp; Processing Consent:
               </span>
-              I confirm all meeting participants have been notified and consent to audio capture, AI transcription, and action extraction. Audio is kept in private storage unless I choose deletion after processing; meeting data can be permanently deleted anytime.
+              I confirm all meeting participants have been notified and consent to audio capture, AI transcription, and action extraction. In production, audio is kept in private storage unless I choose deletion after processing; meeting data can be permanently deleted anytime.
             </span>
           </label>
 
