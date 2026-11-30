@@ -155,7 +155,7 @@ export async function createTask(params: {
   priority: TaskPriority;
 }): Promise<ActionItem> {
   if (!supabase) return localCreateTask(params);
-  const data = await handleJson<{ task: ActionItem }>
+  const data = await handleJson<{ task: ActionItem }>(
     await apiFetch('/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -178,7 +178,7 @@ export async function updateTask(
   }
 ): Promise<ActionItem> {
   if (!supabase) return localUpdateTask(taskId, updates);
-  const data = await handleJson<{ task: ActionItem }>
+  const data = await handleJson<{ task: ActionItem }>(
     await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -202,7 +202,7 @@ export async function toggleQuestionResolved(
   resolved: boolean
 ): Promise<UnresolvedQuestion> {
   if (!supabase) return localToggleQuestion(questionId, resolved);
-  const data = await handleJson<{ question: UnresolvedQuestion }>
+  const data = await handleJson<{ question: UnresolvedQuestion }>(
     await apiFetch(`/api/questions/${encodeURIComponent(questionId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
