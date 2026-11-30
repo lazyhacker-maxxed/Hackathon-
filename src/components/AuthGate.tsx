@@ -25,6 +25,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    if (!supabase) {
+      setHealth({ mode: 'local-demo', ready: false, openAiReady: false, geminiReady: false });
+      setAuthReady(true);
+      return () => { active = false; };
+    }
     fetch('/api/health')
       .then(async (response) => {
         if (!response.ok) throw new Error('The EchoMind server did not respond correctly.');
@@ -94,26 +99,13 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (health.mode === 'local-demo') {
     return (
-      <div className="min-h-screen bg-[#080B14] px-5 py-12 text-slate-100">
-        <div className="mx-auto max-w-3xl">
-          <div className="mb-8 flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600"><AudioLines className="h-5 w-5" /></div>
-            <div><div className="text-xl font-bold">EchoMind</div><div className="text-xs text-slate-500">Intelligent Meeting Action Assistant</div></div>
-          </div>
-          <section className="rounded-2xl border border-amber-400/20 bg-[#111827] p-7 shadow-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">DEMO MODE · LOCAL ONLY</div>
-            <h1 className="text-2xl font-semibold">Connect your backend to enable private workspaces</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Supabase is not configured on this server. You can explore the preloaded sample meeting in local demo mode. This mode uses local SQLite storage and is not suitable for real or confidential recordings.</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/8 bg-black/20 p-4"><Server className="mb-2 h-4 w-4 text-indigo-300" /><div className="text-sm font-semibold">Supabase project</div><p className="mt-1 text-xs text-slate-500">Create a project, run the migration in supabase/migrations/001_echomind.sql, and add the URL and keys to your server environment.</p></div>
-              <div className="rounded-xl border border-white/8 bg-black/20 p-4"><KeyRound className="mb-2 h-4 w-4 text-indigo-300" /><div className="text-sm font-semibold">AI provider keys</div><p className="mt-1 text-xs text-slate-500">Add OPENAI_API_KEY for Whisper and GEMINI_API_KEY for summaries, decisions, embeddings, translation and grounded answers.</p></div>
-            </div>
-            <button type="button" onClick={() => setDemoAccepted(true)} className="mt-7 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold hover:bg-indigo-500">Continue in Demo Mode</button>
-            <p className="mt-3 text-xs text-slate-500">The demo is visibly labeled and remains separate from the production Supabase workspace.</p>
-          </section>
+      <>
+        <div className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-2 border-b border-amber-400/20 bg-[#211B12]/95 px-3 py-2 text-center text-[11px] font-medium text-amber-200 backdrop-blur">
+          <span className="rounded bg-amber-400/15 px-2 py-0.5 font-bold tracking-wide">LOCAL MODE</span>
+          <span>Saved in this browser only · No SQL or account setup required</span>
         </div>
-        {demoAccepted && <><div className="fixed inset-x-0 top-0 z-50 bg-amber-400 px-3 py-2 text-center text-xs font-bold tracking-wide text-slate-950">DEMO MODE · LOCAL SQLITE DATA · DO NOT UPLOAD CONFIDENTIAL MEETINGS</div>{children}</>}
-      </div>
+        <div className="pt-8">{children}</div>
+      </>
     );
   }
 
