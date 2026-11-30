@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Build standalone browser website
