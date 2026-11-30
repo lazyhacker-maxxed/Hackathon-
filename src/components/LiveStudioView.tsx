@@ -130,7 +130,7 @@ export function LiveStudioView({
       : null;
     wsRef.current = ws;
 
-    ws.onmessage = (event) => {
+    if (ws) ws.onmessage = (event) => {
       if (!mounted) return;
       try {
         const msg = JSON.parse(event.data) as {
@@ -198,6 +198,55 @@ export function LiveStudioView({
           ws.send(JSON.stringify({ type: 'audio', data: encoded }));
         };
 
+        if (!import.meta.env.VITE_SUPABASE_URL) {
+          const Speech = (window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition;
+          if (Speech) {
+            try {
+              const recognition = new Speech();
+              recognition.lang = meeting.languagePreference === 'hi' ? 'hi-IN' : 'en-IN';
+              recognition.continuous = true;
+              recognition.interimResults = true;
+              recognition.onresult = (event) => {
+                let interim = '';
+                const finals: string[] = [];
+                for (let index = event.resultIndex; index < event.results.length; index++) {
+                  const result = event.results[index];
+                  const transcript = result?.[0]?.transcript?.trim() || '';
+                  if (!transcript) continue;
+                  if (result.isFinal) finals.push(transcript);
+                  else interim += transcript + ' ';
+                }
+                setInterimText(interim.trim());
+                if (finals.length) {
+                  const at = Math.max(0, elapsedRef.current);
+                  setSegments((previous) => [
+                    ...previous,
+                    ...finals.map((text, index) => ({
+                      id: 'local-live-' + Date.now() + '-' + index,
+                      meetingId: meeting.id,
+                      speaker: activeSpeaker,
+                      timestamp: formatTimer(at),
+                      seconds: at,
+                      text,
+                      seq: previous.length + index + 1,
+                    })),
+                  ]);
+                  setInterimText('');
+                }
+              };
+              recognition.onerror = () => setNotice('Browser speech recognition paused. Check microphone permissions, or enter transcript turns manually.');
+              recognition.start();
+              speechRef.current = recognition;
+              setNotice(meeting.languagePreference === 'hi'
+                ? 'Hindi recognition active. Your browser will return Hindi in Devanagari when supported.'
+                : 'Browser speech recognition active. Auto Detect uses English (India) in this browser; choose Hindi before recording Hindi audio.');
+            } catch {
+              setNotice('This browser could not start speech recognition. You can enter transcript turns manually.');
+            }
+          } else {
+            setNotice('Live speech recognition is not supported in this browser. Use Chrome or enter transcript turns manually.');
+          }
+        }
         setMicStatus('recording');
 
         // Real audio spectrum visualization
@@ -251,7 +300,9 @@ export function LiveStudioView({
       }
       streamRef.current?.getTracks().forEach((t) => t.stop());
       audioCtxRef.current?.close().catch(() => {});
-      ws.close();
+      speechRef.current?.stop();
+      speechRef.current = null;
+      ws?.close();
     };
   }, [meeting.id]);
 
@@ -276,7 +327,17 @@ export function LiveStudioView({
   const handleSendManualTurn = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = manualNote.trim();
-    if (!trimmed || wsRef.current?.readyState !== WebSocket.OPEN) return;
+    if (!trimmed) return;
+    if (!import.meta.env.VITE_SUPABASE_URL) {
+      const at = Math.max(0, elapsedRef.current);
+      setSegments((previous) => [...previous, {
+        id: 'local-note-' + Date.now(), meetingId: meeting.id, speaker: activeSpeaker,
+        timestamp: formatTimer(at), seconds: at, text: trimmed, seq: previous.length + 1,
+      }]);
+      setManualNote('');
+      return;
+    }
+    if (wsRef.current?.readyState !== WebSocket.OPEN) return;
     wsRef.current.send(
       JSON.stringify({
         type: 'manual_note',
@@ -288,6 +349,10 @@ export function LiveStudioView({
   };
 
   const handleAnalyzeNow = () => {
+    if (!import.meta.env.VITE_SUPABASE_URL) {
+      setNotice('Transcript notes are saved locally. AI analysis requires the secure server integration.');
+      return;
+    }
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'analyze_now' }));
     }
@@ -309,12 +374,15 @@ export function LiveStudioView({
         audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' });
       }
       streamRef.current?.getTracks().forEach((t) => t.stop());
+      speechRef.current?.stop();
+      speechRef.current = null;
       wsRef.current?.close();
 
       const detail = await finalizeLiveMeeting({
         meetingId: meeting.id,
         durationSeconds: elapsedRef.current,
         audioBlob,
+        segments,
       });
       onFinalized(detail);
     } catch (err) {
