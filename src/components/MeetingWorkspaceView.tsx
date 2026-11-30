@@ -70,7 +70,7 @@ export function MeetingWorkspaceView({
   const [mobilePane, setMobilePane] = useState<'insights' | 'transcript'>('insights');
   const [transcriptFilter, setTranscriptFilter] = useState('');
   const [translationLanguage, setTranslationLanguage] = useState<'original' | 'en' | 'hi'>('original');
-  const [translatedSegments, setTranslatedSegments] = useState<Record<string, string>>({});
+  const [translatedSegments, setTranslatedSegments] = useState<{ en: Record<string, string>; hi: Record<string, string> }>({ en: {}, hi: {} });
   const [translationBusy, setTranslationBusy] = useState(false);
   const [activeTimestampSec, setActiveTimestampSec] = useState<number | null>(
     highlightSeconds
@@ -251,14 +251,14 @@ export function MeetingWorkspaceView({
 
   const handleTranslationChange = async (target: 'original' | 'en' | 'hi') => {
     setTranslationLanguage(target);
-    if (target === 'original' || segments.every((segment) => translatedSegments[segment.id])) return;
+    if (target === 'original' || segments.every((segment) => translatedSegments[target][segment.id])) return;
     setTranslationBusy(true);
     setActionError(null);
     try {
       const translated = await translateMeetingSegments(meeting.id, target);
       setTranslatedSegments((current) => ({
         ...current,
-        ...Object.fromEntries(translated.map((segment) => [segment.id, segment.text])),
+        [target]: { ...current[target], ...Object.fromEntries(translated.map((segment) => [segment.id, segment.text])) },
       }));
     } catch (error) {
       setTranslationLanguage('original');
@@ -934,7 +934,7 @@ export function MeetingWorkspaceView({
                       </button>
                     </div>
                     <p className="text-sm text-slate-300 leading-relaxed">
-                      {translationLanguage === 'original' ? seg.text : (translatedSegments[seg.id] || seg.text)}
+                      {translationLanguage === 'original' ? seg.text : (translatedSegments[translationLanguage][seg.id] || seg.text)}
                     </p>
                   </div>
                 );
