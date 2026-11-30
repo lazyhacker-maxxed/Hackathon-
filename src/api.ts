@@ -33,12 +33,12 @@ export async function fetchMeetings(): Promise<Meeting[]> {
 }
 
 export async function fetchMeetingDetail(id: string): Promise<MeetingDetail> {
-  return handleJson<MeetingDetail>(await fetch(`/api/meetings/${encodeURIComponent(id)}`));
+  return handleJson<MeetingDetail>(await apiFetch(`/api/meetings/${encodeURIComponent(id)}`));
 }
 
 export async function restoreDemoMeeting(): Promise<Meeting | null> {
   const data = await handleJson<{ meeting: Meeting | null }>(
-    await fetch('/api/meetings/demo', { method: 'POST' })
+    await apiFetch('/api/meetings/demo', { method: 'POST' })
   );
   return data.meeting;
 }
@@ -58,7 +58,7 @@ export async function uploadMeetingAudio(params: {
   formData.append('deleteAudioAfterProcessing', String(Boolean(params.deleteAudioAfterProcessing)));
 
   return handleJson<MeetingDetail>(
-    await fetch('/api/meetings/upload', {
+    await apiFetch('/api/meetings/upload', {
       method: 'POST',
       body: formData,
     })
@@ -72,7 +72,7 @@ export async function startLiveMeeting(params: {
   deleteAudioAfterProcessing?: boolean;
 }): Promise<Meeting> {
   const data = await handleJson<{ meeting: Meeting }>(
-    await fetch('/api/meetings/live/start', {
+    await apiFetch('/api/meetings/live/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
@@ -95,7 +95,7 @@ export async function finalizeLiveMeeting(params: {
   }
 
   return handleJson<MeetingDetail>(
-    await fetch(`/api/meetings/${encodeURIComponent(params.meetingId)}/live/finalize`, {
+    await apiFetch(`/api/meetings/${encodeURIComponent(params.meetingId)}/live/finalize`, {
       method: 'POST',
       body: formData,
     })
@@ -104,7 +104,7 @@ export async function finalizeLiveMeeting(params: {
 
 export async function reanalyzeMeeting(meetingId: string): Promise<MeetingDetail> {
   return handleJson<MeetingDetail>(
-    await fetch(`/api/meetings/${encodeURIComponent(meetingId)}/reanalyze`, {
+    await apiFetch(`/api/meetings/${encodeURIComponent(meetingId)}/reanalyze`, {
       method: 'POST',
     })
   );
@@ -112,14 +112,14 @@ export async function reanalyzeMeeting(meetingId: string): Promise<MeetingDetail
 
 export async function deleteMeeting(meetingId: string): Promise<void> {
   await handleJson(
-    await fetch(`/api/meetings/${encodeURIComponent(meetingId)}`, {
+    await apiFetch(`/api/meetings/${encodeURIComponent(meetingId)}`, {
       method: 'DELETE',
     })
   );
 }
 
 export async function fetchAllTasks(): Promise<ActionItem[]> {
-  const data = await handleJson<{ tasks: ActionItem[] }>(await fetch('/api/tasks'));
+  const data = await handleJson<{ tasks: ActionItem[] }>(await apiFetch('/api/tasks'));
   return data.tasks;
 }
 
@@ -132,7 +132,7 @@ export async function createTask(params: {
   priority: TaskPriority;
 }): Promise<ActionItem> {
   const data = await handleJson<{ task: ActionItem }>(
-    await fetch('/api/tasks', {
+    await apiFetch('/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
@@ -154,7 +154,7 @@ export async function updateTask(
   }
 ): Promise<ActionItem> {
   const data = await handleJson<{ task: ActionItem }>(
-    await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+    await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
@@ -165,7 +165,7 @@ export async function updateTask(
 
 export async function deleteTask(taskId: string): Promise<void> {
   await handleJson(
-    await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+    await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
       method: 'DELETE',
     })
   );
@@ -176,7 +176,7 @@ export async function toggleQuestionResolved(
   resolved: boolean
 ): Promise<UnresolvedQuestion> {
   const data = await handleJson<{ question: UnresolvedQuestion }>(
-    await fetch(`/api/questions/${encodeURIComponent(questionId)}`, {
+    await apiFetch(`/api/questions/${encodeURIComponent(questionId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ resolved }),
@@ -191,7 +191,7 @@ export async function searchMeetings(params: {
   answerLanguage?: 'auto' | 'en' | 'hi';
 }): Promise<SearchResponse> {
   return handleJson<SearchResponse>(
-    await fetch('/api/search', {
+    await apiFetch('/api/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
