@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: process.env.VITE_GH_PAGES === 'true' ? '/Hackathon-/' : '/',
     plugins: [
       react(),
       tailwindcss(),
