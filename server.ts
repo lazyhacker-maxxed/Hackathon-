@@ -246,7 +246,7 @@ app.post('/api/meetings/upload', upload.single('audio'), async (req: Request, re
     broadcastEvent({ type: 'meeting:created', meetingId: meeting.id, payload: meeting });
 
     // 1. Speech-to-text transcription with timestamps & speaker labels
-    const transcription = await transcribeAudioBuffer(file.buffer, normalizedMime);
+    const transcription = await transcribeAudioBuffer(file.buffer, normalizedMime, (['auto','en','hi'].includes(String(req.body?.language)) ? String(req.body.language) : 'auto') as 'auto' | 'en' | 'hi');
 
     const insertedSegments = insertTranscriptSegments(
       meeting.id,
@@ -286,6 +286,11 @@ app.post('/api/meetings/upload', upload.single('audio'), async (req: Request, re
       console.warn('Initial embedding indexing deferred:', embedErr);
     }
 
+    const deleteAudioAfterProcessing = req.body?.deleteAudioAfterProcessing === 'true';
+    if (deleteAudioAfterProcessing && savedFilename) {
+      deleteAudioFromDisk(savedFilename);
+      updateMeetingMeta(meeting.id, { audioFilename: null, audioMimeType: null });
+    }
     updateMeetingMeta(meeting.id, {
       status: 'ready',
       durationSeconds: transcription.durationEstimate,
@@ -362,7 +367,7 @@ app.post('/api/meetings/:id/live/finalize', upload.single('audio'), async (req: 
     // If live streaming transcription yielded no finalized segments but we have audio, run fallback transcription
     if (segments.length === 0 && req.file) {
       const normalizedMime = normalizeAudioMimeType(req.file.mimetype, req.file.originalname);
-      const transcription = await transcribeAudioBuffer(req.file.buffer, normalizedMime);
+      const transcription = await transcribeAudioBuffer(req.file.buffer, normalizedMime, 'auto');
       segments = insertTranscriptSegments(
         meetingId,
         transcription.segments.map((seg, idx) => ({
