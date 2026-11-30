@@ -227,7 +227,7 @@ export function ConsentCaptureModal({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="audio/*,.mp3,.wav,.webm,.m4a,.ogg,.flac,.aac,.mp4"
+                  accept="audio/*,.mp3,.wav,.webm,.m4a,.ogg,.flac,.aac,.mp4,.txt,.md"
                   className="hidden"
                   onChange={(e) => handleFilePick(e.target.files?.[0])}
                 />
@@ -247,10 +247,10 @@ export function ConsentCaptureModal({
                   <div className="space-y-1.5">
                     <Upload className="h-6 w-6 text-slate-400 mx-auto" />
                     <p className="text-sm text-slate-300">
-                      Drop meeting audio here or <span className="text-indigo-400 font-medium">browse files</span>
+                      Drop meeting audio or transcript here, or <span className="text-indigo-400 font-medium">browse files</span>
                     </p>
                     <p className="text-xs text-slate-500">
-                      Supports MP3, WAV, WebM, M4A, OGG, AAC, MP4 up to 25 MB
+                      Supports MP3, WAV, WebM, M4A, OGG, AAC, MP4, or a .txt/.md transcript
                     </p>
                   </div>
                 )}
