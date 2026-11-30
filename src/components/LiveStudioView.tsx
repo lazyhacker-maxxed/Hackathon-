@@ -13,6 +13,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import { finalizeLiveMeeting } from '../api';
 import type { Meeting, MeetingDetail, TranscriptSegment } from '../types';
 
+
+type BrowserSpeechResult = { isFinal: boolean; 0: { transcript: string } };
+type BrowserSpeechEvent = Event & { resultIndex: number; results: ArrayLike<BrowserSpeechResult> };
+type BrowserSpeechRecognition = {
+  lang: string; continuous: boolean; interimResults: boolean;
+  onresult: ((event: BrowserSpeechEvent) => void) | null;
+  onerror: ((event: Event) => void) | null; onend: (() => void) | null;
+  start(): void; stop(): void;
+};
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => BrowserSpeechRecognition;
+  webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+};
+
 interface LiveStudioViewProps {
   meeting: Meeting;
   onFinalized: (detail: MeetingDetail) => void;
@@ -86,6 +100,7 @@ export function LiveStudioView({
   const [finalizing, setFinalizing] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const speechRef = useRef<BrowserSpeechRecognition | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -110,9 +125,9 @@ export function LiveStudioView({
     }, 1000);
 
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(
-      `${proto}//${window.location.host}/ws/live-meeting?meetingId=${encodeURIComponent(meeting.id)}`
-    );
+    const ws = import.meta.env.VITE_SUPABASE_URL
+      ? new WebSocket(`${proto}//${window.location.host}/ws/live-meeting?meetingId=${encodeURIComponent(meeting.id)}`)
+      : null;
     wsRef.current = ws;
 
     ws.onmessage = (event) => {
@@ -177,7 +192,7 @@ export function LiveStudioView({
         processor.connect(audioCtx.destination);
 
         processor.onaudioprocess = (e) => {
-          if (ws.readyState !== WebSocket.OPEN) return;
+          if (!ws || ws.readyState !== WebSocket.OPEN) return;
           const channelData = e.inputBuffer.getChannelData(0);
           const encoded = downsampleAndEncodePcm16(channelData, audioCtx.sampleRate, 16000);
           ws.send(JSON.stringify({ type: 'audio', data: encoded }));
