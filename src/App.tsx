@@ -114,6 +114,8 @@ function WorkspaceApp() {
 
   // Real-time workspace updates over WebSocket
   useEffect(() => {
+    // Browser-local deployments do not have a WebSocket server.
+    if (!import.meta.env.VITE_SUPABASE_URL) return;
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(`${proto}//${window.location.host}/ws/updates`);
 
