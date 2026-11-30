@@ -636,6 +636,12 @@ export function createSupabaseRouter(): Router | null {
       });
       const parsed = JSON.parse((result.text || '[]').trim()) as Array<{ id: string; text: string }>;
       if (!Array.isArray(parsed)) throw new Error('Translation response was not a JSON array.');
+      const translatedText = parsed.map((segment) => segment.text || '').join('\n');
+      const translationColumn = req.body?.target === 'hi' ? 'translation_hi' : 'translation_en';
+      const { error: saveError } = await requireAdmin().from('transcripts')
+        .update({ [translationColumn]: translatedText })
+        .eq('meeting_id', detail.meeting.id).eq('user_id', uid);
+      if (saveError) throw saveError;
       res.json({ target: req.body?.target, segments: parsed });
     } catch (error) { res.status(500).json({ error: errorMessage(error) }); }
   });
