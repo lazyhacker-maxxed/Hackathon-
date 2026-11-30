@@ -19,6 +19,9 @@ export interface Meeting {
   consentAcceptedAt: string;
   isDemo: boolean;
   errorMessage: string | null;
+  languagePreference?: 'auto' | 'en' | 'hi';
+  detectedLanguage?: string | null;
+  deleteAudioAfterProcessing?: boolean;
   taskCounts?: {
     total: number;
     pending: number;
@@ -38,6 +41,7 @@ export interface TranscriptSegment {
   text: string;
   seq: number;
   hasEmbedding?: boolean;
+  translatedText?: string;
 }
 
 export interface Decision {
