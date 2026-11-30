@@ -1,0 +1,6 @@
+{
+  "name": "EchoMind",
+  "description": "Intelligent Meeting Action Assistant that transforms spoken meetings into structured decisions, accountable action items, unresolved questions, and semantic transcript search.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

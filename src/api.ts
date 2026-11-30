@@ -1,0 +1,183 @@
+import type {
+  ActionItem,
+  DeadlineStatus,
+  Meeting,
+  MeetingDetail,
+  SearchResponse,
+  TaskPriority,
+  TaskStatus,
+  UnresolvedQuestion,
+} from './types';
+
+async function handleJson<T>(res: Response): Promise<T> {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error((data as { error?: string }).error || `Request failed (${res.status})`);
+  }
+  return data as T;
+}
+
+export async function fetchMeetings(): Promise<Meeting[]> {
+  const data = await handleJson<{ meetings: Meeting[] }>(await fetch('/api/meetings'));
+  return data.meetings;
+}
+
+export async function fetchMeetingDetail(id: string): Promise<MeetingDetail> {
+  return handleJson<MeetingDetail>(await fetch(`/api/meetings/${encodeURIComponent(id)}`));
+}
+
+export async function restoreDemoMeeting(): Promise<Meeting | null> {
+  const data = await handleJson<{ meeting: Meeting | null }>(
+    await fetch('/api/meetings/demo', { method: 'POST' })
+  );
+  return data.meeting;
+}
+
+export async function uploadMeetingAudio(params: {
+  file: File;
+  title: string;
+  consentAccepted: boolean;
+}): Promise<MeetingDetail> {
+  const formData = new FormData();
+  formData.append('audio', params.file);
+  formData.append('title', params.title);
+  formData.append('consentAccepted', String(params.consentAccepted));
+
+  return handleJson<MeetingDetail>(
+    await fetch('/api/meetings/upload', {
+      method: 'POST',
+      body: formData,
+    })
+  );
+}
+
+export async function startLiveMeeting(params: {
+  title: string;
+  consentAccepted: boolean;
+}): Promise<Meeting> {
+  const data = await handleJson<{ meeting: Meeting }>(
+    await fetch('/api/meetings/live/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    })
+  );
+  return data.meeting;
+}
+
+export async function finalizeLiveMeeting(params: {
+  meetingId: string;
+  title?: string;
+  durationSeconds: number;
+  audioBlob?: Blob | null;
+}): Promise<MeetingDetail> {
+  const formData = new FormData();
+  if (params.title) formData.append('title', params.title);
+  formData.append('durationSeconds', String(params.durationSeconds));
+  if (params.audioBlob && params.audioBlob.size > 0) {
+    formData.append('audio', params.audioBlob, 'live-recording.webm');
+  }
+
+  return handleJson<MeetingDetail>(
+    await fetch(`/api/meetings/${encodeURIComponent(params.meetingId)}/live/finalize`, {
+      method: 'POST',
+      body: formData,
+    })
+  );
+}
+
+export async function reanalyzeMeeting(meetingId: string): Promise<MeetingDetail> {
+  return handleJson<MeetingDetail>(
+    await fetch(`/api/meetings/${encodeURIComponent(meetingId)}/reanalyze`, {
+      method: 'POST',
+    })
+  );
+}
+
+export async function deleteMeeting(meetingId: string): Promise<void> {
+  await handleJson(
+    await fetch(`/api/meetings/${encodeURIComponent(meetingId)}`, {
+      method: 'DELETE',
+    })
+  );
+}
+
+export async function fetchAllTasks(): Promise<ActionItem[]> {
+  const data = await handleJson<{ tasks: ActionItem[] }>(await fetch('/api/tasks'));
+  return data.tasks;
+}
+
+export async function createTask(params: {
+  meetingId: string;
+  title: string;
+  owner: string;
+  deadline: string | null;
+  deadlineStatus: DeadlineStatus;
+  priority: TaskPriority;
+}): Promise<ActionItem> {
+  const data = await handleJson<{ task: ActionItem }>(
+    await fetch('/api/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    })
+  );
+  return data.task;
+}
+
+export async function updateTask(
+  taskId: string,
+  updates: {
+    title?: string;
+    owner?: string;
+    deadline?: string | null;
+    deadlineStatus?: DeadlineStatus;
+    priority?: TaskPriority;
+    status?: TaskStatus;
+    uncertaintyNote?: string;
+  }
+): Promise<ActionItem> {
+  const data = await handleJson<{ task: ActionItem }>(
+    await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    })
+  );
+  return data.task;
+}
+
+export async function deleteTask(taskId: string): Promise<void> {
+  await handleJson(
+    await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+      method: 'DELETE',
+    })
+  );
+}
+
+export async function toggleQuestionResolved(
+  questionId: string,
+  resolved: boolean
+): Promise<UnresolvedQuestion> {
+  const data = await handleJson<{ question: UnresolvedQuestion }>(
+    await fetch(`/api/questions/${encodeURIComponent(questionId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ resolved }),
+    })
+  );
+  return data.question;
+}
+
+export async function searchMeetings(params: {
+  query: string;
+  meetingId?: string;
+}): Promise<SearchResponse> {
+  return handleJson<SearchResponse>(
+    await fetch('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    })
+  );
+}
