@@ -1,4 +1,5 @@
-import { GoogleGenAI, Modality, type LiveServerMessage } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
+import { createSupabaseRouter } from './server/supabase-runtime.ts';
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import multer from 'multer';
@@ -48,6 +49,10 @@ seedDemoMeetingIfNeeded(false);
 
 const app = express();
 app.use(express.json({ limit: '10mb' }));
+
+// Production mode uses authenticated Supabase APIs. SQLite routes below remain the explicitly labeled demo fallback.
+const supabaseRouter = createSupabaseRouter();
+if (supabaseRouter) app.use('/api', supabaseRouter);
 
 // Allowed audio MIME types and extensions
 const ALLOWED_AUDIO_EXTENSIONS = new Set([
@@ -164,6 +169,9 @@ function broadcastEvent(event: WsBroadcastEvent): void {
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     ok: true,
+    mode: 'local-demo',
+    openAiReady: Boolean(process.env.OPENAI_API_KEY),
+    geminiReady: Boolean(process.env.GEMINI_API_KEY),
     hasApiKey: Boolean(process.env.GEMINI_API_KEY),
   });
 });
@@ -583,6 +591,11 @@ updatesWss.on('connection', (ws) => {
 });
 
 liveMeetingWss.on('connection', async (clientWs, req) => {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    clientWs.send(JSON.stringify({ type: 'live_notice', message: 'Secure capture mode: your browser records locally and sends the recording to Whisper when you stop.' }));
+    clientWs.on('message', () => {});
+    return;
+  }
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const meetingId = url.searchParams.get('meetingId') || '';
 
