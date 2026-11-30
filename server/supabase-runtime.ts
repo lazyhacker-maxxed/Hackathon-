@@ -634,7 +634,7 @@ export function createSupabaseRouter(): Router | null {
       const target = req.body?.target === 'hi' ? 'Hindi in Devanagari script' : 'English';
       const ai = new GoogleGenAI({ apiKey: geminiKey });
       const result = await ai.models.generateContent({
-        model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
         contents: 'Translate each meeting transcript segment into ' + target + '. Preserve names, product terms, numbers and technical English terms naturally. Return JSON array with id and text; do not summarize or omit. Segments: ' + JSON.stringify(detail.segments.map((segment) => ({ id: segment.id, text: segment.text }))),
         config: { responseMimeType: 'application/json' },
       });
