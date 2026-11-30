@@ -19,6 +19,7 @@ import {
   fetchMeetings,
   restoreDemoMeeting,
 } from './api';
+import { AuthGate } from './components/AuthGate';
 import { ActionItemsDashboard } from './components/ActionItemsDashboard';
 import { ConsentCaptureModal } from './components/ConsentCaptureModal';
 import { LiveStudioView } from './components/LiveStudioView';
@@ -44,7 +45,7 @@ function formatShortDate(iso: string): string {
   }
 }
 
-export default function App() {
+function WorkspaceApp() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<MeetingDetail | null>(null);
@@ -592,4 +593,8 @@ export default function App() {
       )}
     </div>
   );
+}
+
+export default function App() {
+  return <AuthGate><WorkspaceApp /></AuthGate>;
 }
