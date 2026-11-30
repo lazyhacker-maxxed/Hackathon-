@@ -9,6 +9,13 @@ import type {
   UnresolvedQuestion,
 } from './types';
 import { supabase } from './supabase';
+import {
+  localCreateTask, localDeleteMeeting, localDeleteTask, localFetchAllTasks,
+  localFetchMeetingDetail, localFetchMeetings, localFinalizeLiveMeeting,
+  localRestoreDemoMeeting, localReanalyzeMeeting, localSearch, localStartLiveMeeting,
+  localToggleQuestion, localUpdateTask, localCreateMeetingFromTranscript,
+} from './local-store';
+import type { TranscriptSegment } from './types';
 
 async function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
@@ -28,15 +35,18 @@ async function handleJson<T>(res: Response): Promise<T> {
 }
 
 export async function fetchMeetings(): Promise<Meeting[]> {
+  if (!supabase) return localFetchMeetings();
   const data = await handleJson<{ meetings: Meeting[] }>(await apiFetch('/api/meetings'));
   return data.meetings;
 }
 
 export async function fetchMeetingDetail(id: string): Promise<MeetingDetail> {
+  if (!supabase) return localFetchMeetingDetail(id);
   return handleJson<MeetingDetail>(await apiFetch(`/api/meetings/${encodeURIComponent(id)}`));
 }
 
 export async function restoreDemoMeeting(): Promise<Meeting | null> {
+  if (!supabase) return localRestoreDemoMeeting();
   const data = await handleJson<{ meeting: Meeting | null }>(
     await apiFetch('/api/meetings/demo', { method: 'POST' })
   );
@@ -56,6 +66,13 @@ export async function uploadMeetingAudio(params: {
   formData.append('consentAccepted', String(params.consentAccepted));
   formData.append('language', params.language || 'auto');
   formData.append('deleteAudioAfterProcessing', String(Boolean(params.deleteAudioAfterProcessing)));
+  if (!supabase) {
+    if (params.file.type === 'text/plain' || /\.(txt|md)$/i.test(params.file.name)) {
+      const text = await params.file.text();
+      return localCreateMeetingFromTranscript(params.title, text);
+    }
+    throw new Error('Audio transcription needs the secure AI server keys. You can use Microphone Capture in a supported browser, import a .txt transcript, or enable Whisper in the deployment settings.');
+  }
 
   return handleJson<MeetingDetail>(
     await apiFetch('/api/meetings/upload', {
@@ -71,6 +88,7 @@ export async function startLiveMeeting(params: {
   language?: 'auto' | 'en' | 'hi';
   deleteAudioAfterProcessing?: boolean;
 }): Promise<Meeting> {
+  if (!supabase) return localStartLiveMeeting(params);
   const data = await handleJson<{ meeting: Meeting }>(
     await apiFetch('/api/meetings/live/start', {
       method: 'POST',
@@ -86,7 +104,9 @@ export async function finalizeLiveMeeting(params: {
   title?: string;
   durationSeconds: number;
   audioBlob?: Blob | null;
+  segments?: TranscriptSegment[];
 }): Promise<MeetingDetail> {
+  if (!supabase) return localFinalizeLiveMeeting(params);
   const formData = new FormData();
   if (params.title) formData.append('title', params.title);
   formData.append('durationSeconds', String(params.durationSeconds));
@@ -103,6 +123,7 @@ export async function finalizeLiveMeeting(params: {
 }
 
 export async function reanalyzeMeeting(meetingId: string): Promise<MeetingDetail> {
+  if (!supabase) return localReanalyzeMeeting(meetingId);
   return handleJson<MeetingDetail>(
     await apiFetch(`/api/meetings/${encodeURIComponent(meetingId)}/reanalyze`, {
       method: 'POST',
@@ -111,6 +132,7 @@ export async function reanalyzeMeeting(meetingId: string): Promise<MeetingDetail
 }
 
 export async function deleteMeeting(meetingId: string): Promise<void> {
+  if (!supabase) { localDeleteMeeting(meetingId); return; }
   await handleJson(
     await apiFetch(`/api/meetings/${encodeURIComponent(meetingId)}`, {
       method: 'DELETE',
@@ -119,6 +141,7 @@ export async function deleteMeeting(meetingId: string): Promise<void> {
 }
 
 export async function fetchAllTasks(): Promise<ActionItem[]> {
+  if (!supabase) return localFetchAllTasks();
   const data = await handleJson<{ tasks: ActionItem[] }>(await apiFetch('/api/tasks'));
   return data.tasks;
 }
@@ -131,7 +154,8 @@ export async function createTask(params: {
   deadlineStatus: DeadlineStatus;
   priority: TaskPriority;
 }): Promise<ActionItem> {
-  const data = await handleJson<{ task: ActionItem }>(
+  if (!supabase) return localCreateTask(params);
+  const data = await handleJson<{ task: ActionItem }>
     await apiFetch('/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -153,7 +177,8 @@ export async function updateTask(
     uncertaintyNote?: string;
   }
 ): Promise<ActionItem> {
-  const data = await handleJson<{ task: ActionItem }>(
+  if (!supabase) return localUpdateTask(taskId, updates);
+  const data = await handleJson<{ task: ActionItem }>
     await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -164,6 +189,7 @@ export async function updateTask(
 }
 
 export async function deleteTask(taskId: string): Promise<void> {
+  if (!supabase) { localDeleteTask(taskId); return; }
   await handleJson(
     await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
       method: 'DELETE',
@@ -175,7 +201,8 @@ export async function toggleQuestionResolved(
   questionId: string,
   resolved: boolean
 ): Promise<UnresolvedQuestion> {
-  const data = await handleJson<{ question: UnresolvedQuestion }>(
+  if (!supabase) return localToggleQuestion(questionId, resolved);
+  const data = await handleJson<{ question: UnresolvedQuestion }>
     await apiFetch(`/api/questions/${encodeURIComponent(questionId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -190,6 +217,7 @@ export async function searchMeetings(params: {
   meetingId?: string;
   answerLanguage?: 'auto' | 'en' | 'hi';
 }): Promise<SearchResponse> {
+  if (!supabase) return localSearch(params);
   return handleJson<SearchResponse>(
     await apiFetch('/api/search', {
       method: 'POST',
@@ -200,6 +228,7 @@ export async function searchMeetings(params: {
 }
 
 export async function translateMeetingSegments(meetingId: string, target: 'en' | 'hi'): Promise<Array<{ id: string; text: string }>> {
+  if (!supabase) throw new Error('On-demand AI translation requires a configured Gemini API key. The original transcript remains available offline.');
   const data = await handleJson<{ segments: Array<{ id: string; text: string }> }>(
     await apiFetch(`/api/meetings/${encodeURIComponent(meetingId)}/translate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }),
