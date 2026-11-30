@@ -80,6 +80,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     }
   };
 
+  if (!health && error) {
+    return <div className="min-h-screen grid place-items-center bg-[#080B14] px-5 text-slate-100"><div className="w-full max-w-lg rounded-2xl border border-rose-400/20 bg-[#111827] p-7"><h1 className="text-xl font-semibold">EchoMind server unavailable</h1><p className="mt-2 text-sm text-slate-400">{error}</p><p className="mt-3 text-xs text-slate-500">Start the server with npm run dev and refresh this page.</p></div></div>;
+  }
+
   if (!health) {
     return (
       <div className="min-h-screen grid place-items-center bg-[#080B14] text-slate-200">
