@@ -92,7 +92,7 @@ export async function transcribeAudioBuffer(
 
   const response = await withRetry(() =>
     ai.models.generateContent({
-      model: process.env.GEMINI_TRANSCRIPTION_MODEL || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_TRANSCRIPTION_MODEL || 'gemini-3.5-transcribe',
       contents: {
         parts: [
           {
@@ -177,7 +177,7 @@ async function normalizeTranscriptWithLLM(rawText: string): Promise<ParsedSegmen
   const ai = getAiClient();
   const response = await withRetry(() =>
     ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
       contents: `Split this verbatim transcript into sequential speaker turns with approximate [MM:SS] timestamps while preserving the exact words.\n\nTranscript:\n${rawText}`,
       config: {
         systemInstruction:
@@ -283,7 +283,7 @@ export async function analyzeMeetingTranscript(
 
   const response = await withRetry(() =>
     ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
       contents: `Meeting Title: ${meetingTitle ?? 'Untitled Meeting'}\nCurrent Date Reference: ${todayIso}\n\nVerbatim Transcript:\n${formattedTranscript}`,
       config: {
         systemInstruction:
@@ -617,7 +617,7 @@ export async function semanticSearchMeetings(
   const ai = getAiClient();
   const synthesis = await withRetry(() =>
     ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
       contents: `User Question: ${query}\nAnswer language: ${answerLanguage === 'hi' ? 'Hindi' : answerLanguage === 'en' ? 'English' : 'match the language of the question'}\n\nRetrieved Transcript Excerpts (ordered by semantic relevance):\n${contextText}`,
       config: {
         systemInstruction:
