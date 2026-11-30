@@ -84,14 +84,15 @@ export interface ParsedSegment {
 
 export async function transcribeAudioBuffer(
   audioBuffer: Buffer,
-  mimeType: string
+  mimeType: string,
+  language: 'auto' | 'en' | 'hi' = 'auto'
 ): Promise<{ rawText: string; segments: ParsedSegment[]; durationEstimate: number }> {
   const ai = getAiClient();
   const base64Audio = audioBuffer.toString('base64');
 
   const response = await withRetry(() =>
     ai.models.generateContent({
-      model: 'gemini-3.5-transcribe',
+      model: process.env.GEMINI_TRANSCRIPTION_MODEL || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       contents: {
         parts: [
           {
@@ -102,7 +103,7 @@ export async function transcribeAudioBuffer(
           },
           {
             text:
-              'Transcribe this meeting audio verbatim. Format every speaker turn on its own line starting with a [MM:SS] timestamp and speaker label, like:\n' +
+              'Transcribe this meeting audio verbatim. ' + (language === 'hi' ? 'The spoken language is Hindi: use Devanagari script, retaining English product names and technical expressions naturally. ' : language === 'en' ? 'The spoken language is English. ' : 'Automatically detect English, Hindi, or mixed Hinglish. Use Devanagari for Hindi words and preserve English terms as spoken. ') + 'Format every speaker turn on its own line starting with a [MM:SS] timestamp and speaker label, like:\n' +
               '[00:05] Speaker 1: Hello everyone, let us begin.\n' +
               '[00:18] Speaker 2: Sounds good.\n' +
               'Use actual names if speakers introduce or address each other clearly; otherwise use Speaker 1, Speaker 2, etc. Do not summarize or skip spoken words.',
@@ -282,7 +283,7 @@ export async function analyzeMeetingTranscript(
 
   const response = await withRetry(() =>
     ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       contents: `Meeting Title: ${meetingTitle ?? 'Untitled Meeting'}\nCurrent Date Reference: ${todayIso}\n\nVerbatim Transcript:\n${formattedTranscript}`,
       config: {
         systemInstruction:
@@ -571,20 +572,19 @@ export async function semanticSearchMeetings(
       const vectors = await embedTexts(
         batch.map((b) => `[${b.meetingTitle}] ${b.speaker}: ${b.text}`)
       );
-      batch.forEach((item, idx) => {
+      for (let idx = 0; idx < batch.length; idx++) {
+        const item = batch[idx];
         if (vectors[idx] && vectors[idx].length > 0) {
           item.embedding = vectors[idx];
-          onSaveEmbedding(item.segmentId, vectors[idx]);
+          await onSaveEmbedding(item.segmentId, vectors[idx]);
         }
-      });
+      }
     }
   }
 
   const [queryVec] = await embedTexts([query]);
-  const queryTerms = query
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((t) => t.length > 2);
+  const queryTerms = (query.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+    .filter((t) => t.length > 1);
 
   const scored: SearchCitation[] = candidates
     .map((c) => {
@@ -617,7 +617,7 @@ export async function semanticSearchMeetings(
   const ai = getAiClient();
   const synthesis = await withRetry(() =>
     ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       contents: `User Question: ${query}\nAnswer language: ${answerLanguage === 'hi' ? 'Hindi' : answerLanguage === 'en' ? 'English' : 'match the language of the question'}\n\nRetrieved Transcript Excerpts (ordered by semantic relevance):\n${contextText}`,
       config: {
         systemInstruction:
