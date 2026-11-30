@@ -20,6 +20,8 @@ const SUGGESTED_QUESTIONS = [
   'What did we decide about the billing schema?',
   'Which tasks are still unassigned or uncertain?',
   'What unresolved questions remain about the rollout?',
+  'किसे प्रेजेंटेशन बनानी है?',
+  'बुधवार तक कौन सा काम पूरा करना है?',
 ];
 
 export function SemanticSearchView({
@@ -28,6 +30,7 @@ export function SemanticSearchView({
   onJumpToCitation,
 }: SemanticSearchViewProps) {
   const [query, setQuery] = useState('');
+  const [answerLanguage, setAnswerLanguage] = useState<'auto' | 'en' | 'hi'>('auto');
   const [scopeMeetingId, setScopeMeetingId] = useState(initialMeetingId);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SearchResponse | null>(null);
@@ -43,6 +46,7 @@ export function SemanticSearchView({
       const res = await searchMeetings({
         query: trimmed,
         meetingId: scopeMeetingId || undefined,
+        answerLanguage,
       });
       setResult(res);
     } catch (err) {
@@ -84,6 +88,17 @@ export function SemanticSearchView({
               className="w-full rounded-lg border border-white/10 bg-[#0A0D15] pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
+
+          <select
+            value={answerLanguage}
+            onChange={(e) => setAnswerLanguage(e.target.value as 'auto' | 'en' | 'hi')}
+            aria-label="Answer language"
+            className="rounded-lg border border-white/10 bg-[#0A0D15] px-3 py-2.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+          >
+            <option value="auto">Auto answer</option>
+            <option value="en">English answer</option>
+            <option value="hi">Hindi answer</option>
+          </select>
 
           <select
             value={scopeMeetingId}
