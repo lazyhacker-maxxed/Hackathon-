@@ -314,7 +314,11 @@ async function processAudio(
     contentType: file.mimetype || 'audio/webm',
     upsert: false,
   });
-  if (storageError) throw new Error('Audio storage failed: ' + storageError.message);
+  if (storageError) {
+    await db.from('meetings').update({ status: 'error', error_message: 'Audio storage failed: ' + storageError.message })
+      .eq('id', meetingId).eq('user_id', uid);
+    throw new Error('Audio storage failed: ' + storageError.message);
+  }
 
   await db.from('meetings').update({
     audio_path: audioPath,
@@ -434,7 +438,7 @@ async function ensureDemoMeeting(uid: string): Promise<MeetingDetail> {
   });
   if (meetingError) throw meetingError;
 
-  const segments = [
+  const segments: Array<[string, number, string]> = [
     ['Aisha', 0, 'Good morning everyone. Aaj hum product launch ke pending items review karenge.'],
     ['Rahul', 13, 'Website ka landing page main Friday tak ready kar dunga.'],
     ['Priya', 25, 'Main customer presentation deck Wednesday tak prepare karungi.'],
@@ -745,6 +749,7 @@ export function createSupabaseRouter(): Router | null {
   router.post('/search', async (req, res) => {
     try {
       const uid = userId(req);
+      if (!geminiKey) { res.status(503).json({ error: 'GEMINI_API_KEY is required for multilingual semantic search and grounded answers.' }); return; }
       const query = String(req.body?.query || '').trim();
       const meetingId = req.body?.meetingId ? String(req.body.meetingId) : null;
       const answerLanguage = ['en', 'hi'].includes(req.body?.answerLanguage) ? req.body.answerLanguage : 'auto';
