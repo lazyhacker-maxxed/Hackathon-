@@ -8,6 +8,16 @@ import type {
   TaskStatus,
   UnresolvedQuestion,
 } from './types';
+import { supabase } from './supabase';
+
+async function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (supabase) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token) headers.set('Authorization', `Bearer ${data.session.access_token}`);
+  }
+  return fetch(input, { ...init, headers });
+}
 
 async function handleJson<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
@@ -18,7 +28,7 @@ async function handleJson<T>(res: Response): Promise<T> {
 }
 
 export async function fetchMeetings(): Promise<Meeting[]> {
-  const data = await handleJson<{ meetings: Meeting[] }>(await fetch('/api/meetings'));
+  const data = await handleJson<{ meetings: Meeting[] }>(await apiFetch('/api/meetings'));
   return data.meetings;
 }
 
@@ -37,11 +47,15 @@ export async function uploadMeetingAudio(params: {
   file: File;
   title: string;
   consentAccepted: boolean;
+  language?: 'auto' | 'en' | 'hi';
+  deleteAudioAfterProcessing?: boolean;
 }): Promise<MeetingDetail> {
   const formData = new FormData();
   formData.append('audio', params.file);
   formData.append('title', params.title);
   formData.append('consentAccepted', String(params.consentAccepted));
+  formData.append('language', params.language || 'auto');
+  formData.append('deleteAudioAfterProcessing', String(Boolean(params.deleteAudioAfterProcessing)));
 
   return handleJson<MeetingDetail>(
     await fetch('/api/meetings/upload', {
@@ -54,6 +68,8 @@ export async function uploadMeetingAudio(params: {
 export async function startLiveMeeting(params: {
   title: string;
   consentAccepted: boolean;
+  language?: 'auto' | 'en' | 'hi';
+  deleteAudioAfterProcessing?: boolean;
 }): Promise<Meeting> {
   const data = await handleJson<{ meeting: Meeting }>(
     await fetch('/api/meetings/live/start', {
@@ -172,6 +188,7 @@ export async function toggleQuestionResolved(
 export async function searchMeetings(params: {
   query: string;
   meetingId?: string;
+  answerLanguage?: 'auto' | 'en' | 'hi';
 }): Promise<SearchResponse> {
   return handleJson<SearchResponse>(
     await fetch('/api/search', {
@@ -180,4 +197,13 @@ export async function searchMeetings(params: {
       body: JSON.stringify(params),
     })
   );
+}
+
+export async function translateMeetingSegments(meetingId: string, target: 'en' | 'hi'): Promise<Array<{ id: string; text: string }>> {
+  const data = await handleJson<{ segments: Array<{ id: string; text: string }> }>(
+    await apiFetch(`/api/meetings/${encodeURIComponent(meetingId)}/translate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }),
+    })
+  );
+  return data.segments;
 }
