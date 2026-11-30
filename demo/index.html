@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1c">
+<title>EchoMind — Intelligent Meeting Action Assistant</title>
+<style>
+:root{--bg:#080d1c;--panel:#10182b;--panel2:#131e35;--line:#253252;--muted:#94a3bd;--text:#edf2ff;--purple:#8b72ff;--blue:#4c8dff;--cyan:#52c9df;--green:#39c99a;--amber:#f5b955;--red:#f07c91;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 78% -10%,#1e2250 0%,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:26px 17px;background:rgba(8,13,28,.9);display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:0 9px 30px}.logo{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(140deg,#9477ff,#388ff8);box-shadow:0 8px 24px #5f5be044;font-size:20px}.brand strong{font-size:17px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.15px;text-transform:uppercase}.nav-label{color:#63718e;font-size:10px;letter-spacing:1.8px;font-weight:800;padding:12px 12px 8px}.nav{display:grid;gap:6px}.nav button{border:1px solid transparent;background:transparent;color:#a8b5cf;text-align:left;padding:11px 12px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:13px}.nav button:hover{background:#ffffff08;color:white}.nav button.active{background:linear-gradient(90deg,#735bfa27,#438efb13);border-color:#806bff54;color:#d8d1ff}.nav .ico{width:20px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:13px;background:#111a2b}.side-bottom b{font-size:12px}.side-bottom p{font-size:11px;color:var(--muted);margin:5px 0 11px}.privacy{display:flex;gap:7px;align-items:center;color:#80d7ba;font-size:10px}.main{min-width:0;padding:28px clamp(18px,3vw,46px) 58px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:27px}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:#e6ebfa;font-weight:600}.top-actions{display:flex;align-items:center;gap:9px}.pill{border:1px solid #b38a3e50;background:#f0b54a15;color:#ffd58d;border-radius:100px;padding:6px 10px;font-size:10px;font-weight:800;letter-spacing:.7px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#202b48;color:#c8d2ff;font-weight:700}.page{display:none}.page.active{display:block}.eyebrow{color:#a594ff;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:2px}.heading{font-size:27px;line-height:1.2;font-weight:750;letter-spacing:-.7px;margin:5px 0}.sub{color:var(--muted);font-size:13px;margin:0}.heading-row{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:23px}.btn{border:1px solid var(--line);background:#192440;color:#e6ebfa;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:650;display:inline-flex;gap:8px;align-items:center;justify-content:center}.btn:hover{border-color:#7268db;background:#202e50}.btn.primary{border:0;background:linear-gradient(110deg,#7960f3,#347fee);color:white;box-shadow:0 8px 22px #5b68e42b}.btn.primary:hover{filter:brightness(1.1)}.btn.ghost{background:transparent}.btn.danger{color:#ff9aaa;border-color:#a7465850;background:#4d203025}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:19px}.stat,.card{border:1px solid var(--line);background:linear-gradient(145deg,#111a2e,#0f1729);border-radius:var(--radius)}.stat{padding:17px 18px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;right:-20px;top:-30px;width:85px;height:85px;background:var(--glow,#8172ff);filter:blur(50px);opacity:.3}.stat label{color:var(--muted);font-size:11px}.stat .value{font-size:27px;font-weight:750;letter-spacing:-1px;margin-top:5px}.stat .hint{color:#73839f;font-size:10px;margin-top:2px}.two-col{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.9fr);gap:15px}.card{padding:19px;min-width:0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.card-head h3{margin:0;font-size:14px;font-weight:700}.link{background:transparent;border:0;color:#a99cff;font-size:11px}.meeting-list,.task-list{display:grid;gap:10px}.meeting-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #263453;border-radius:13px;background:#121d33;cursor:pointer}.meeting-row:hover{border-color:#7669e5}.meeting-icon{height:40px;width:40px;border-radius:12px;display:grid;place-items:center;background:#735bfa20;color:#b6aaff;font-size:18px;flex-shrink:0}.meeting-meta{min-width:0;flex:1}.meeting-meta b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meeting-meta small{color:var(--muted);font-size:10px}.row-side{text-align:right;color:#8694ae;font-size:10px}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px}.task-row{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid #26314b}.task-row:last-child{border:0}.task-check{width:17px;height:17px;accent-color:#8b72ff;margin-top:2px}.task-info{flex:1;min-width:0}.task-info b{display:block;font-size:12px;font-weight:600}.task-info small{color:var(--muted);font-size:10px}.tag{display:inline-flex;align-items:center;border-radius:7px;padding:3px 7px;font-size:9px;font-weight:700;background:#24304a;color:#bdc8dd}.tag.high{background:#61352d55;color:#ffb28f}.tag.medium{background:#4e442955;color:#f8d58a}.tag.low{background:#25493d55;color:#8ce0c3}.tag.pending{color:#f5cc7e;background:#66502744}.tag.progress{color:#93bdff;background:#24487855}.tag.done{color:#85dfbe;background:#204a3c55}.progress-track{height:6px;border-radius:99px;background:#25314d;overflow:hidden}.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#8c6aff,#45a1ff)}.activity{display:grid;gap:12px}.activity-line{display:flex;gap:10px;color:#aab8d0;font-size:11px}.activity-line i{width:7px;height:7px;background:#8e7cff;border-radius:50%;margin-top:5px;flex-shrink:0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.field,select,textarea{border:1px solid #2a3858;background:#0b1426;color:#eaf0ff;border-radius:10px;padding:10px 12px;outline:none}.field:focus,select:focus,textarea:focus{border-color:#8875ff;box-shadow:0 0 0 3px #8875ff1c}.field::placeholder,textarea::placeholder{color:#65738e}.searchbox{width:100%;max-width:560px;display:flex;gap:9px}.searchbox input{flex:1;min-width:0}.search-answer{border:1px solid #514b966e;background:linear-gradient(145deg,#211d453d,#11233d55);padding:19px;border-radius:15px;margin-top:17px}.answer-label{color:#b5a7ff;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800}.answer-text{white-space:pre-wrap;font-size:14px;line-height:1.8;margin-top:9px}.citation{margin-top:12px;padding:11px;border-radius:10px;background:#0b1426;border:1px solid #293755}.citation small{color:#a99aff;font-size:10px}.citation p{font-size:11px;color:#c4cee2;margin:4px 0 0}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.8fr);gap:15px}.transcript-line{padding:12px;border:1px solid transparent;border-radius:11px;margin:6px 0;background:#121b2c}.transcript-line:hover{border-color:#414c70}.transcript-line .who{font-size:10px;color:#a99cff;font-weight:700}.transcript-line .time{float:right;color:#7785a1;font:10px ui-monospace,monospace}.transcript-line p{margin:5px 0 0;font-size:12px;color:#d1d9e8}.empty{padding:32px 14px;text-align:center;color:var(--muted);font-size:12px}.modal-backdrop{position:fixed;inset:0;background:#030711cf;backdrop-filter:blur(8px);z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#111a2d;border:1px solid #344264;border-radius:18px;padding:22px;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 5px;font-size:19px}.modal .sub{margin-bottom:17px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-item{display:grid;gap:5px}.form-item.full{grid-column:1/-1}.form-item label{color:#aebbd2;font-size:10px;font-weight:700}.form-item input,.form-item select,.form-item textarea{width:100%}.consent{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid #33405d;border-radius:11px;background:#0d1629;font-size:11px;color:#c0cbe0}.consent input{margin-top:3px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.notice{padding:10px 12px;background:#4c391c44;border:1px solid #88612c66;color:#f4d49a;border-radius:10px;font-size:11px;margin-top:13px}.record-indicator{display:inline-flex;gap:7px;align-items:center;color:#ff9aa9;font-size:11px}.record-indicator i{height:8px;width:8px;border-radius:50%;background:#f16e84;box-shadow:0 0 0 5px #f16e8420}.muted{color:var(--muted)}.hidden{display:none!important}.mobile-menu{display:none}
+@media(max-width:1000px){.app{grid-template-columns:215px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.two-col,.split{grid-template-columns:1fr}}
+@media(max-width:700px){.app{display:block}.sidebar{position:fixed;z-index:10;left:-265px;width:250px;transition:left .2s;box-shadow:20px 0 50px #0008}.sidebar.open{left:0}.mobile-menu{display:inline-flex}.main{padding:18px 14px 45px}.topbar{margin-bottom:20px}.heading-row{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat{padding:13px}.stat .value{font-size:22px}.form-grid{grid-template-columns:1fr}.form-item.full{grid-column:auto}.pill{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">◈</div><div><strong>EchoMind</strong><small>Meeting intelligence</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
+    <button data-view="meetings"><span class="ico">◫</span>Meetings <span id="meeting-count" style="margin-left:auto;color:#8290aa">1</span></button>
+    <button data-view="tasks"><span class="ico">☑</span>Action items <span id="task-count" style="margin-left:auto;color:#8290aa">4</span></button>
+    <button data-view="search"><span class="ico">⌕</span>Ask EchoMind</button>
+  </nav>
+  <div class="nav-label" style="margin-top:20px">PREFERENCES</div>
+  <nav class="nav">
+    <button data-view="privacy"><span class="ico">◈</span>Privacy & setup</button>
+  </nav>
+  <div class="side-bottom"><div class="privacy">● Browser-local workspace</div><b style="display:block;margin-top:8px">Your data stays here</b><p>Meetings and tasks are stored in this browser. No database setup is required for this demo.</p><button class="btn ghost" style="width:100%;padding:7px" onclick="navigate('privacy')">View privacy details</button></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="btn mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><div class="crumb">Workspace <span style="color:#66738d">/</span> <strong id="breadcrumb">Dashboard</strong></div></div><div class="top-actions"><span class="pill">LOCAL MODE · NO SQL</span><button class="btn primary" onclick="openCapture()">＋ New meeting</button><div class="avatar">E</div></div></header>
+
+  <section class="page active" id="page-dashboard">
+    <div class="heading-row"><div><div class="eyebrow">Overview</div><h1 class="heading">Good to see you.</h1><p class="sub">Here’s what’s happening across your meetings.</p></div><button class="btn" onclick="navigate('meetings')">View meeting history ↗</button></div>
+    <div class="stats">
+      <div class="stat" style="--glow:#8d71ff"><label>Total meetings</label><div class="value" id="stat-meetings">1</div><div class="hint">Saved in this browser</div></div>
+      <div class="stat" style="--glow:#3d8aff"><label>Open action items</label><div class="value" id="stat-open">3</div><div class="hint">Pending or in progress</div></div>
+      <div class="stat" style="--glow:#34c99c"><label>Completed tasks</label><div class="value" id="stat-done">0</div><div class="hint">Across all meetings</div></div>
+      <div class="stat" style="--glow:#e7ad50"><label>Unresolved questions</label><div class="value" id="stat-questions">1</div><div class="hint">Need a follow-up</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="card-head"><h3>Recent meetings</h3><button class="link" onclick="navigate('meetings')">See all →</button></div><div class="meeting-list" id="recent-meetings"></div></div>
+      <div class="card"><div class="card-head"><h3>Action item progress</h3><span class="tag">All meetings</span></div><div style="display:flex;justify-content:space-between;margin:20px 0 8px;font-size:11px;color:#a9b5cd"><span id="progress-label">0 of 4 completed</span><b id="progress-pct">0%</b></div><div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div><div class="activity" style="margin-top:22px"><div class="activity-line"><i></i><span><b id="progress-pending">3</b> tasks still need attention</span></div><div class="activity-line"><i style="background:#3e9cff"></i><span><b id="progress-active">1</b> task in progress</span></div><div class="activity-line"><i style="background:#3bc99b"></i><span><b id="progress-completed">0</b> completed</span></div></div><button class="btn" style="width:100%;margin-top:20px" onclick="navigate('tasks')">Manage action items →</button></div>
+    </div>
+    <div class="card" style="margin-top:15px"><div class="card-head"><h3>Priority tasks</h3><button class="link" onclick="navigate('tasks')">Open task manager →</button></div><div class="task-list" id="priority-tasks"></div></div>
+  </section>
+
+  <section class="page" id="page-meetings">
+    <div class="heading-row"><div><div class="eyebrow">Library</div><h1 class="heading">Meeting history</h1><p class="sub">Your saved conversations, transcripts and decisions.</p></div><button class="btn primary" onclick="openCapture()">＋ Capture meeting</button></div>
+    <div class="card"><div class="toolbar" style="margin-bottom:15px"><input class="field" id="meeting-filter" placeholder="Search meeting titles…" oninput="renderMeetings()" style="flex:1;max-width:420px"></div><div id="meeting-history" class="meeting-list"></div></div>
+  </section>
+
+  <section class="page" id="page-detail">
+    <div class="heading-row"><div><div class="eyebrow">Meeting workspace</div><h1 class="heading" id="detail-title">Meeting</h1><p class="sub" id="detail-meta">Transcript · Decisions · Tasks</p></div><div class="toolbar"><button class="btn" onclick="navigate('search')">Ask about meeting</button><button class="btn danger" onclick="deleteCurrentMeeting()">Delete meeting</button></div></div>
+    <div class="card" style="margin-bottom:15px"><div class="card-head"><h3>AI summary / meeting notes</h3><span class="tag">Source-grounded</span></div><p id="detail-summary" style="font-size:13px;color:#c9d3e6;margin:0"></p></div>
+    <div class="split">
+      <div>
+        <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Action items</h3><button class="btn" onclick="addTaskToCurrent()">＋ Add task</button></div><div id="detail-tasks"></div></div>
+        <div class="card"><div class="card-head"><h3>Decisions</h3></div><div id="detail-decisions"></div><div class="card-head" style="margin-top:18px"><h3>Unresolved questions</h3></div><div id="detail-questions"></div></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Original transcript</h3><span class="tag" id="segment-count">0 turns</span></div><input class="field" style="width:100%;margin-bottom:10px" placeholder="Filter transcript…" id="transcript-filter" oninput="renderDetail()"><div id="detail-transcript" style="max-height:650px;overflow:auto"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-tasks">
+    <div class="heading-row"><div><div class="eyebrow">Execution</div><h1 class="heading">Action items</h1><p class="sub">Track ownership, deadlines and progress across your meetings.</p></div><button class="btn primary" onclick="addTaskFromTasksPage()">＋ New task</button></div>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><label>Pending</label><div class="value" id="tasks-pending">0</div></div><div class="stat"><label>In progress</label><div class="value" id="tasks-progress">0</div></div><div class="stat"><label>Completed</label><div class="value" id="tasks-completed">0</div></div>
+    </div>
+    <div class="card"><div class="toolbar" style="margin-bottom:15px"><input class="field" id="task-filter" placeholder="Filter tasks or owners…" oninput="renderTasks()" style="flex:1;max-width:420px"><select id="task-status-filter" onchange="renderTasks()"><option value="All">All statuses</option><option>Pending</option><option>In Progress</option><option>Completed</option></select></div><div id="all-tasks"></div></div>
+  </section>
+
+  <section class="page" id="page-search">
+    <div class="heading-row"><div><div class="eyebrow">Meeting intelligence</div><h1 class="heading">Ask EchoMind</h1><p class="sub">Search saved meeting evidence in English, Hindi or Hinglish.</p></div></div>
+    <div class="card"><div class="searchbox"><input class="field" id="search-query" placeholder="Who will prepare the presentation? / किसे प्रेजेंटेशन बनानी है?" onkeydown="if(event.key==='Enter')runSearch()"><button class="btn primary" onclick="runSearch()">Ask ↗</button></div><div class="toolbar" style="margin-top:10px"><label class="muted" style="font-size:11px">Answer language</label><select id="answer-language"><option value="auto">Auto detect</option><option value="en">English</option><option value="hi">Hindi</option></select><label class="muted" style="font-size:11px;margin-left:8px">Meeting</label><select id="search-scope"><option value="all">All meetings</option></select></div><div style="margin-top:17px"><span class="muted" style="font-size:10px">TRY A QUESTION</span><div class="toolbar" style="margin-top:8px"><button class="btn" onclick="setQuery('Who will prepare the presentation?')">Who prepares the presentation?</button><button class="btn" onclick="setQuery('किसे प्रेजेंटेशन बनानी है?')">किसे प्रेजेंटेशन बनानी है?</button><button class="btn" onclick="setQuery('बुधवार तक कौन सा काम पूरा करना है?')">बुधवार तक क्या due है?</button></div></div></div>
+    <div id="search-results"></div>
+  </section>
+
+  <section class="page" id="page-privacy">
+    <div class="heading-row"><div><div class="eyebrow">Settings</div><h1 class="heading">Privacy & setup</h1><p class="sub">This version works locally without a database or account.</p></div></div>
+    <div class="two-col">
+      <div class="card"><div class="card-head"><h3>Browser-local storage</h3><span class="tag low">Enabled</span></div><p class="sub" style="line-height:1.8">Your meeting list, transcripts and task changes are saved in this browser using local storage. Nothing is uploaded to Supabase by this standalone demo. Clearing browser site data will remove your saved workspace.</p><button class="btn danger" onclick="resetWorkspace()">Reset local workspace</button></div>
+      <div class="card"><div class="card-head"><h3>AI integrations</h3><span class="tag pending">Optional</span></div><p class="sub" style="line-height:1.8">True audio-file transcription, automatic AI summaries, translation and semantic search require server-side API credentials. This standalone website does not pretend those services are connected.</p><div class="activity"><div class="activity-line"><i></i><span>OpenAI API key — Whisper transcription</span></div><div class="activity-line"><i></i><span>Gemini API key — analysis, translation and grounded Q&amp;A</span></div><div class="activity-line"><i></i><span>Supabase project — account sync and cloud storage</span></div></div></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="capture-modal">
+ <div class="modal">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><div class="eyebrow">New meeting</div><h2>Capture a conversation</h2><p class="sub">Record with your microphone or import an existing transcript.</p></div><button class="btn" onclick="closeCapture()">✕</button></div>
+  <div class="form-grid">
+   <div class="form-item full"><label>MEETING TITLE</label><input class="field" id="capture-title" placeholder="e.g. Weekly product sync"></div>
+   <div class="form-item"><label>SPOKEN LANGUAGE</label><select id="capture-language"><option value="auto">Auto / English (India)</option><option value="en">English</option><option value="hi">Hindi (Devanagari)</option></select></div>
+   <div class="form-item"><label>IMPORT TRANSCRIPT</label><input class="field" type="file" id="transcript-file" accept=".txt,.md,text/plain"></div>
+  </div>
+  <label class="consent" style="margin-top:14px"><input type="checkbox" id="record-consent"><span>I confirm every participant has been notified and has consented to this recording and transcription.</span></label>
+  <div class="toolbar" style="margin-top:15px;justify-content:space-between"><div id="record-state" class="muted" style="font-size:11px">Microphone capture uses browser speech recognition when supported.</div><div class="record-indicator hidden" id="record-live"><i></i> Recording</div></div>
+  <div class="notice">Local mode: microphone speech recognition depends on your browser. Uploading an audio file for automatic Whisper transcription requires the secure AI server connection. Text transcript import works now.</div>
+  <div class="modal-actions"><button class="btn" onclick="closeCapture()">Cancel</button><button class="btn" id="record-button" onclick="startRecording()">● Start recording</button><button class="btn primary" id="stop-button" onclick="stopRecording()" disabled>■ Stop &amp; save</button><button class="btn" onclick="importTranscript()">Import .txt</button></div>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="task-modal">
+ <div class="modal"><div class="eyebrow">Action item</div><h2 id="task-modal-title">Add task</h2><div class="form-grid" style="margin-top:16px">
+  <div class="form-item full"><label>TASK</label><input class="field" id="edit-task-title"></div>
+  <div class="form-item"><label>OWNER</label><input class="field" id="edit-task-owner" placeholder="Unassigned"></div>
+  <div class="form-item"><label>DEADLINE</label><input class="field" id="edit-task-deadline" placeholder="e.g. Wednesday"></div>
+  <div class="form-item"><label>PRIORITY</label><select id="edit-task-priority"><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></div>
+  <div class="form-item"><label>STATUS</label><select id="edit-task-status"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div>
+  <div class="form-item full"><label>MEETING</label><select id="edit-task-meeting"></select></div>
+ </div><div class="modal-actions"><button class="btn" onclick="closeTaskModal()">Cancel</button><button class="btn primary" onclick="saveTaskModal()">Save task</button></div></div>
+</div>
+
+<script>
+const KEY='echomind.browser.workspace.v1';
+let db=null,currentMeetingId=null,editingTaskId=null,recognition=null,recordingMeetingId=null,recordStart=0,finalUtterances=[];
+const stampNow=()=>new Date().toISOString();
+const makeId=()=>('m-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+function demoData(){
+ const id='demo-hinglish-001',created=stampNow();
+ const turns=[
+ ['Aisha',0,'Good morning everyone. Aaj hum product launch ke pending items review karenge.'],
+ ['Rahul',13,'Website ka landing page main Friday tak ready kar dunga.'],
+ ['Priya',25,'Main customer presentation deck Wednesday tak prepare karungi.'],
+ ['Aisha',39,'Great. Final budget numbers Rahul add karega after finance confirms the revised estimate.'],
+ ['Rahul',54,'I will share the revised budget on Monday, once finance sends the final numbers.'],
+ ['Dev',68,'Analytics dashboard ke liye event tracking implement karunga.'],
+ ['Priya',78,'Should we launch on the 15th?'],
+ ['Aisha',85,'Date abhi final nahi hai. QA sign-off ke baad confirm karenge.']
+ ];
+ const segments=turns.map((t,i)=>({id:id+'-s'+i,meetingId:id,speaker:t[0],seconds:t[1],timestamp:ts(t[1]),text:t[2],seq:i+1}));
+ const meeting={id,title:'Product Launch Planning · Hinglish Demo',sourceType:'demo',status:'ready',createdAt:created,durationSeconds:90,participants:['Aisha','Rahul','Priya','Dev'],summary:'The team reviewed launch readiness in a Hinglish discussion. Priya will prepare the customer presentation by Wednesday, Rahul owns the landing page by Friday and will share revised budget figures after Finance responds. The launch date remains unconfirmed pending QA sign-off.',isDemo:true};
+ const tasks=[
+  task(id,'Prepare customer presentation deck','Priya','Wednesday','High','Pending',25,segments[2].text),
+  task(id,'Finish website landing page','Rahul','Friday','High','Pending',13,segments[1].text),
+  task(id,'Share revised budget after Finance confirms','Rahul','Monday','Medium','In Progress',54,segments[4].text),
+  task(id,'Implement analytics event tracking','Dev','','Medium','Pending',68,segments[5].text)
+ ];
+ const decisions=[{id:makeId(),meetingId:id,text:'The launch date will be confirmed only after QA sign-off.',timestamp:'01:25',seconds:85,confidence:'confirmed',sourceQuote:turns[7][2]}];
+ const questions=[{id:makeId(),meetingId:id,question:'What is the final product launch date?',askedBy:'Priya',timestamp:'01:18',seconds:78,context:'The proposed 15th was not confirmed; the team deferred the date until QA sign-off.',resolved:false}];
+ return {meetings:[{meeting,segments,decisions,tasks,questions}],tasks};
+}
+function ts(sec){return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+function task(mid,title,owner,deadline,priority,status,seconds,quote){return{id:makeId(),meetingId:mid,title,owner,deadline:deadline||null,deadlineStatus:deadline?'explicit':'none',priority,status,timestamp:ts(seconds),seconds,sourceQuote:quote||'',uncertaintyNote:''}}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&Array.isArray(raw.meetings)&&Array.isArray(raw.tasks))return raw}catch(e){}const fresh=demoData();localStorage.setItem(KEY,JSON.stringify(fresh));return fresh}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function allTasks(){return db.meetings.flatMap(m=>m.tasks).map(t=>({...t,meetingTitle:db.meetings.find(m=>m.meeting.id===t.meetingId)?.meeting.title||'Meeting'}))}
+function detail(id){return db.meetings.find(m=>m.meeting.id===id)}
+function counts(){const tasks=allTasks();return{pending:tasks.filter(t=>t.status==='Pending').length,progress:tasks.filter(t=>t.status==='In Progress').length,done:tasks.filter(t=>t.status==='Completed').length,total:tasks.length}}
+function navigate(view){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const page=document.getElementById('page-'+view);if(page)page.classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+ document.getElementById('breadcrumb').textContent=view==='detail'?'Meeting workspace':view.charAt(0).toUpperCase()+view.slice(1);
+ document.getElementById('sidebar').classList.remove('open');
+ if(view==='dashboard')renderDashboard();if(view==='meetings')renderMeetings();if(view==='tasks')renderTasks();
+ if(view==='search')fillSearchScope();if(view==='detail'&&currentMeetingId)renderDetail();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
+function openDetail(id){currentMeetingId=id;navigate('detail')}
+function renderDashboard(){
+ const c=counts(),unresolved=db.meetings.reduce((n,m)=>n+m.questions.filter(q=>!q.resolved).length,0);
+ document.getElementById('stat-meetings').textContent=db.meetings.length;
+ document.getElementById('stat-open').textContent=c.pending+c.progress;document.getElementById('stat-done').textContent=c.done;
+ document.getElementById('stat-questions').textContent=unresolved;
+ document.getElementById('meeting-count').textContent=db.meetings.length;document.getElementById('task-count').textContent=c.pending+c.progress;
+ document.getElementById('progress-label').textContent=c.done+' of '+c.total+' completed';
+ const pct=c.total?Math.round(c.done/c.total*100):0;document.getElementById('progress-pct').textContent=pct+'%';document.getElementById('progress-fill').style.width=pct+'%';
+ document.getElementById('progress-pending').textContent=c.pending;document.getElementById('progress-active').textContent=c.progress;document.getElementById('progress-completed').textContent=c.done;
+ document.getElementById('recent-meetings').innerHTML=db.meetings.slice().sort((a,b)=>b.meeting.createdAt.localeCompare(a.meeting.createdAt)).slice(0,5).map(m=>meetingRow(m)).join('')||empty('No meetings yet. Capture a conversation to start.');
+ document.getElementById('priority-tasks').innerHTML=allTasks().filter(t=>t.status!=='Completed').slice(0,4).map(taskRow).join('')||empty('No open tasks.');
+}
+function meetingRow(m){return'<div class="meeting-row" onclick="openDetail(\''+m.meeting.id+'\')"><div class="meeting-icon">◫</div><div class="meeting-meta"><b>'+esc(m.meeting.title)+'</b><small>'+esc(m.meeting.participants.join(', ')||'No speakers yet')+' · '+m.segments.length+' transcript turns</small></div><div class="row-side"><span class="status-dot"></span>Saved<br>'+new Date(m.meeting.createdAt).toLocaleDateString()+'</div></div>'}
+function renderMeetings(){
+ const q=(document.getElementById('meeting-filter')?.value||'').toLowerCase();
+ const list=db.meetings.filter(m=>m.meeting.title.toLowerCase().includes(q));
+ document.getElementById('meeting-history').innerHTML=list.map(meetingRow).join('')||empty('No meetings match that search.');
+}
+function taskRow(t){return'<div class="task-row"><input class="task-check" type="checkbox" '+(t.status==='Completed'?'checked':'')+' onchange="setTaskStatus(\''+t.id+'\',this.checked?\'Completed\':\'Pending\')"><div class="task-info"><b>'+esc(t.title)+'</b><small>'+esc(t.owner||'Unassigned')+' · '+esc(t.deadline||'No deadline stated')+' · '+esc(t.meetingTitle||'')+'</small></div><span class="tag '+priorityClass(t.priority)+'">'+esc(t.priority)+'</span></div>'}
+function priorityClass(p){return p==='High'||p==='Urgent'?'high':p==='Low'?'low':'medium'}
+function statusClass(s){return s==='Completed'?'done':s==='In Progress'?'progress':'pending'}
+function renderTasks(){
+ const q=(document.getElementById('task-filter')?.value||'').toLowerCase(),status=document.getElementById('task-status-filter')?.value||'All',tasks=allTasks();
+ document.getElementById('tasks-pending').textContent=tasks.filter(t=>t.status==='Pending').length;
+ document.getElementById('tasks-progress').textContent=tasks.filter(t=>t.status==='In Progress').length;
+ document.getElementById('tasks-completed').textContent=tasks.filter(t=>t.status==='Completed').length;
+ const list=tasks.filter(t=>(status==='All'||t.status===status)&&(t.title+' '+t.owner+' '+(t.deadline||'')).toLowerCase().includes(q));
+ document.getElementById('all-tasks').innerHTML=list.map(t=>'<div class="task-row"><div class="task-info"><b>'+esc(t.title)+'</b><small>'+esc(t.owner||'Unassigned')+' · '+esc(t.deadline||'No deadline stated')+' · '+esc(t.meetingTitle||'')+'</small></div><span class="tag '+priorityClass(t.priority)+'">'+esc(t.priority)+'</span><select style="max-width:135px;padding:7px;font-size:10px" onchange="setTaskStatus(\''+t.id+'\',this.value)"><option '+(t.status==='Pending'?'selected':'')+'>Pending</option><option '+(t.status==='In Progress'?'selected':'')+'>In Progress</option><option '+(t.status==='Completed'?'selected':'')+'>Completed</option></select><button class="btn" style="padding:7px 9px" onclick="editTask(\''+t.id+'\')">Edit</button></div>').join('')||empty('No action items match those filters.');
+}
+function setTaskStatus(id,status){for(const m of db.meetings){const t=m.tasks.find(x=>x.id===id);if(t){t.status=status;break}}save();renderDashboard();renderTasks();if(document.getElementById('page-detail').classList.contains('active'))renderDetail()}
+function renderDetail(){
+ const m=detail(currentMeetingId);if(!m){navigate('meetings');return}
+ document.getElementById('detail-title').textContent=m.meeting.title;
+ document.getElementById('detail-meta').textContent=m.meeting.participants.join(' · ')+' · '+new Date(m.meeting.createdAt).toLocaleString();
+ document.getElementById('detail-summary').textContent=m.meeting.summary;
+ document.getElementById('segment-count').textContent=m.segments.length+' turns';
+ document.getElementById('detail-tasks').innerHTML=m.tasks.map(t=>'<div class="task-row"><div class="task-info"><b>'+esc(t.title)+'</b><small>'+esc(t.owner||'Unassigned')+' · '+esc(t.deadline||'No deadline stated')+' · '+t.timestamp+'</small></div><span class="tag '+statusClass(t.status)+'">'+esc(t.status)+'</span><button class="btn" style="padding:7px" onclick="editTask(\''+t.id+'\')">Edit</button></div>').join('')||empty('No tasks extracted. Use Add task to create one.');
+ document.getElementById('detail-decisions').innerHTML=m.decisions.map(d=>'<div class="citation"><small>'+d.timestamp+' · '+esc(d.confidence)+'</small><p>'+esc(d.text)+'</p><p class="muted">“'+esc(d.sourceQuote)+'”</p></div>').join('')||empty('No decisions saved.');
+ document.getElementById('detail-questions').innerHTML=m.questions.map(q=>'<div class="citation"><small>'+q.timestamp+' · '+esc(q.askedBy)+' · '+(q.resolved?'Resolved':'Open')+'</small><p>'+esc(q.question)+'</p><button class="link" onclick="toggleQuestion(\''+q.id+'\')">'+(q.resolved?'Reopen':'Mark resolved')+'</button></div>').join('')||empty('No unresolved questions.');
+ const filter=(document.getElementById('transcript-filter')?.value||'').toLowerCase();
+ document.getElementById('detail-transcript').innerHTML=m.segments.filter(s=>(s.text+' '+s.speaker).toLowerCase().includes(filter)).map(s=>'<div class="transcript-line"><span class="who">'+esc(s.speaker)+'</span><span class="time">'+s.timestamp+'</span><p>'+esc(s.text)+'</p></div>').join('')||empty('No transcript turns match.');
+}
+function toggleQuestion(id){for(const m of db.meetings){const q=m.questions.find(x=>x.id===id);if(q){q.resolved=!q.resolved;break}}save();renderDetail();renderDashboard()}
+function deleteCurrentMeeting(){if(!confirm('Delete this meeting and its tasks?'))return;db.meetings=db.meetings.filter(m=>m.meeting.id!==currentMeetingId);db.tasks=db.meetings.flatMap(m=>m.tasks);save();currentMeetingId=null;navigate('meetings')}
+function fillSearchScope(){const select=document.getElementById('search-scope'),v=select.value;select.innerHTML='<option value="all">All meetings</option>'+db.meetings.map(m=>'<option value="'+m.meeting.id+'">'+esc(m.meeting.title)+'</option>').join('');if(v)select.value=v}
+function setQuery(q){document.getElementById('search-query').value=q;runSearch()}
+const aliases={'प्रेजेंटेशन':['presentation','deck','प्रस्तुति'],'बुधवार':['wednesday','wed'],'सोमवार':['monday'],'शुक्रवार':['friday'],'काम':['task','work'],'पूरा':['complete','finish','ready'],'बनानी':['prepare','make'],'किसे':['who','owner','responsible'],'कौन':['who','owner','responsible'],'जिम्मेदारी':['owner','responsible']};
+function words(s){return(s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[])}
+function runSearch(){
+ const query=document.getElementById('search-query').value.trim();if(!query)return;
+ const lang=document.getElementById('answer-language').value,scope=document.getElementById('search-scope').value;
+ const tokens=words(query),expanded=[...new Set(tokens.flatMap(t=>[t,...(aliases[t]||[])]))];
+ const meetings=db.meetings.filter(m=>scope==='all'||m.meeting.id===scope);
+ const hits=meetings.flatMap(m=>m.segments.map(s=>({meeting:m,segment:s,hay:(m.meeting.title+' '+s.speaker+' '+s.text).toLowerCase()}))).map(x=>({...x,score:expanded.filter(w=>x.hay.includes(w)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
+ const tasks=meetings.flatMap(m=>m.tasks.map(t=>({...t,meetingTitle:m.meeting.title})));
+ const dayMap=[['बुधवार','wednesday'],['सोमवार','monday'],['शुक्रवार','friday'],['wednesday','wednesday'],['monday','monday'],['friday','friday']];
+ const day=dayMap.find(pair=>query.toLowerCase().includes(pair[0]))?.[1];
+ let taskHits=tasks.filter(t=>expanded.some(w=>(t.title+' '+t.owner+' '+(t.deadline||'')).toLowerCase().includes(w)));
+ if(day)taskHits=tasks.filter(t=>(t.deadline||'').toLowerCase().includes(day));
+ const hindi=lang==='hi'||(lang==='auto'&&/[\u0900-\u097F]/.test(query));
+ let answer='';
+ if(taskHits.length)answer=taskHits.slice(0,4).map(t=>hindi?t.owner+' को “'+t.title+'” सौंपा गया है'+(t.deadline?'; समयसीमा '+t.deadline+' है':'; समयसीमा नहीं बताई गई')+' ('+t.meetingTitle+', '+t.timestamp+')':t.owner+' is assigned “'+t.title+'”'+(t.deadline?', due '+t.deadline+';':' — no deadline stated;')+' '+t.meetingTitle+' · '+t.timestamp).join('\n');
+ else if(hits.length)answer=(hindi?'मिलान किए गए transcript प्रमाण:\n':'Matching transcript evidence:\n')+hits.slice(0,3).map(x=>x.meeting.meeting.title+' · '+x.segment.timestamp+' · '+x.segment.speaker+': “'+x.segment.text+'”').join('\n');
+ else answer=hindi?'सहेजी गई मीटिंग्स में इसका स्पष्ट उत्तर नहीं मिला।':'I could not find a clear answer in your saved meetings.';
+ document.getElementById('search-results').innerHTML='<div class="search-answer"><div class="answer-label">EchoMind answer · browser-local search</div><div class="answer-text">'+esc(answer)+'</div><p class="muted" style="font-size:10px;margin:13px 0 0">'+(taskHits.length||hits.length?'Answer uses saved task and transcript evidence. Check the referenced meeting before relying on it.':'No matching source found. No owner or deadline has been invented.')+'</p><div style="margin-top:13px">'+hits.slice(0,4).map(x=>'<div class="citation"><small>'+esc(x.meeting.meeting.title)+' · '+x.segment.timestamp+' · '+esc(x.segment.speaker)+'</small><p>'+esc(x.segment.text)+'</p></div>').join('')+'</div></div>';
+}
+function openCapture(){document.getElementById('capture-modal').classList.add('open')}
+function closeCapture(){if(recognition)stopRecording();document.getElementById('capture-modal').classList.remove('open')}
+function checkConsent(){if(!document.getElementById('record-consent').checked){alert('Please confirm every participant has consented.');return false}return true}
+function createMeeting(title,source,language,segments){
+ const id=makeId(),stamp=stampNow(),participants=[...new Set(segments.map(s=>s.speaker))];
+ const meeting={id,title:title||'Untitled meeting',sourceType:source,status:'ready',createdAt:stamp,durationSeconds:segments.at(-1)?.seconds||0,participants,summary:segments.length?'Transcript saved locally. Automatic AI summaries, decisions and task extraction need server-side AI keys.':'No speech was captured.',isDemo:false};
+ const m={meeting,segments,decisions:[],tasks:[],questions:[]};db.meetings.unshift(m);save();currentMeetingId=id;closeCapture();renderDashboard();openDetail(id)
+}
+async function importTranscript(){
+ if(!checkConsent())return;const file=document.getElementById('transcript-file').files[0];if(!file){alert('Choose a .txt or .md transcript first.');return}
+ const text=await file.text(),title=document.getElementById('capture-title').value||file.name.replace(/\.(txt|md)$/i,'');
+ const segments=text.split(/\n+/).filter(Boolean).map((line,i)=>{const m=line.match(/^\[(\d{1,2}:\d{2})\]\s*([^:]+):\s*(.*)$/),time=m?.[1]||'00:00',p=time.split(':').map(Number);return{id:makeId(),meetingId:'',speaker:m?.[2]?.trim()||'Speaker 1',timestamp:time,seconds:(p[0]||0)*60+(p[1]||0),text:m?.[3]?.trim()||line,seq:i+1}}).filter(s=>s.text);
+ createMeeting(title,'upload',document.getElementById('capture-language').value,segments)
+}
+function startRecording(){
+ if(!checkConsent())return;
+ const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Ctor){alert('This browser does not support Web Speech Recognition. Open the site in Chrome, or import a .txt transcript.');return}
+ const title=document.getElementById('capture-title').value||'Live meeting · '+new Date().toLocaleString();
+ recordingMeetingId=makeId();recordStart=Date.now();finalUtterances=[];
+ recognition=new Ctor();const lang=document.getElementById('capture-language').value;
+ recognition.lang=lang==='hi'?'hi-IN':'en-IN';recognition.continuous=true;recognition.interimResults=true;
+ recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],txt=r[0]?.transcript?.trim();if(txt&&r.isFinal){const seconds=Math.floor((Date.now()-recordStart)/1000);finalUtterances.push({id:makeId(),meetingId:recordingMeetingId,speaker:'Speaker 1',timestamp:ts(seconds),seconds,text:txt,seq:finalUtterances.length+1})}}document.getElementById('record-state').textContent='Captured '+finalUtterances.length+' transcript segments.'};
+ recognition.onerror=e=>{document.getElementById('record-state').textContent='Speech recognition paused. Check browser microphone permission.'};
+ recognition.onend=()=>{};
+ try{recognition.start();document.getElementById('record-live').classList.remove('hidden');document.getElementById('record-button').disabled=true;document.getElementById('stop-button').disabled=false;document.getElementById('record-state').textContent='Microphone active · '+(lang==='hi'?'Hindi recognition':'English (India) recognition')}catch(e){alert('Could not start microphone recognition. Check permissions and try Chrome.')}
+}
+function stopRecording(){
+ if(!recognition)return;
+ try{recognition.stop()}catch(e){}
+ const duration=Math.floor((Date.now()-recordStart)/1000),title=document.getElementById('capture-title').value||'Live meeting · '+new Date().toLocaleString();
+ recognition=null;document.getElementById('record-live').classList.add('hidden');document.getElementById('record-button').disabled=false;document.getElementById('stop-button').disabled=true;
+ finalUtterances.forEach((s,i)=>s.seq=i+1);
+ createMeeting(title,'live',document.getElementById('capture-language').value,finalUtterances);
+}
+function addTaskToCurrent(){editingTaskId=null;document.getElementById('task-modal-title').textContent='Add action item';document.getElementById('edit-task-title').value='';document.getElementById('edit-task-owner').value='';document.getElementById('edit-task-deadline').value='';document.getElementById('edit-task-priority').value='Medium';document.getElementById('edit-task-status').value='Pending';fillTaskMeeting(currentMeetingId);document.getElementById('task-modal').classList.add('open')}
+function addTaskFromTasksPage(){editingTaskId=null;document.getElementById('task-modal-title').textContent='Add action item';document.getElementById('edit-task-title').value='';document.getElementById('edit-task-owner').value='';document.getElementById('edit-task-deadline').value='';document.getElementById('edit-task-priority').value='Medium';document.getElementById('edit-task-status').value='Pending';fillTaskMeeting(db.meetings[0]?.meeting.id);document.getElementById('task-modal').classList.add('open')}
+function fillTaskMeeting(selected){document.getElementById('edit-task-meeting').innerHTML=db.meetings.map(m=>'<option value="'+m.meeting.id+'">'+esc(m.meeting.title)+'</option>').join('');if(selected)document.getElementById('edit-task-meeting').value=selected}
+function editTask(id){const t=allTasks().find(x=>x.id===id);if(!t)return;editingTaskId=id;document.getElementById('task-modal-title').textContent='Edit action item';document.getElementById('edit-task-title').value=t.title;document.getElementById('edit-task-owner').value=t.owner;document.getElementById('edit-task-deadline').value=t.deadline||'';document.getElementById('edit-task-priority').value=t.priority;document.getElementById('edit-task-status').value=t.status;fillTaskMeeting(t.meetingId);document.getElementById('task-modal').classList.add('open')}
+function closeTaskModal(){document.getElementById('task-modal').classList.remove('open')}
+function saveTaskModal(){
+ const title=document.getElementById('edit-task-title').value.trim(),owner=document.getElementById('edit-task-owner').value.trim()||'Unassigned',deadline=document.getElementById('edit-task-deadline').value.trim(),priority=document.getElementById('edit-task-priority').value,status=document.getElementById('edit-task-status').value,mid=document.getElementById('edit-task-meeting').value;
+ if(!title){alert('Task title is required.');return}
+ if(editingTaskId){for(const m of db.meetings){const t=m.tasks.find(x=>x.id===editingTaskId);if(t){Object.assign(t,{title,owner,deadline:deadline||null,deadlineStatus:deadline?'explicit':'none',priority,status});break}}}
+ else {const m=detail(mid);if(!m){alert('Create a meeting before adding tasks.');return}m.tasks.push({id:makeId(),meetingId:mid,title,owner,deadline:deadline||null,deadlineStatus:deadline?'explicit':'none',priority,status,timestamp:'00:00',seconds:0,sourceQuote:'',uncertaintyNote:''})}
+ db.tasks=db.meetings.flatMap(m=>m.tasks);save();closeTaskModal();renderTasks();renderDashboard();if(currentMeetingId)renderDetail()
+}
+function resetWorkspace(){if(!confirm('Reset all meetings and tasks saved in this browser?'))return;db=demoData();save();currentMeetingId=null;renderDashboard();navigate('dashboard')}
+function empty(msg){return'<div class="empty">'+esc(msg)+'</div>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+db=load();renderDashboard();document.getElementById('search-scope').addEventListener('focus',fillSearchScope);
+</script>
+</body>
+</html>
