@@ -1,6 +1,6 @@
+import 'dotenv/config';
 import { GoogleGenAI, Modality, type LiveServerMessage } from '@google/genai';
 import { createSupabaseRouter } from './server/supabase-runtime.ts';
-import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import multer from 'multer';
 import crypto from 'node:crypto';
@@ -42,7 +42,7 @@ import type {
   WsBroadcastEvent,
 } from './src/types.ts';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
 
 // Seed realistic sample meeting on first boot
 seedDemoMeetingIfNeeded(false);
