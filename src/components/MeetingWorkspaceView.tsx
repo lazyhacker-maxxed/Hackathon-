@@ -20,6 +20,7 @@ import {
   createTask,
   deleteMeeting,
   reanalyzeMeeting,
+  translateMeetingSegments,
   toggleQuestionResolved,
   updateTask,
 } from '../api';
@@ -68,6 +69,9 @@ export function MeetingWorkspaceView({
 
   const [mobilePane, setMobilePane] = useState<'insights' | 'transcript'>('insights');
   const [transcriptFilter, setTranscriptFilter] = useState('');
+  const [translationLanguage, setTranslationLanguage] = useState<'original' | 'en' | 'hi'>('original');
+  const [translatedSegments, setTranslatedSegments] = useState<Record<string, string>>({});
+  const [translationBusy, setTranslationBusy] = useState(false);
   const [activeTimestampSec, setActiveTimestampSec] = useState<number | null>(
     highlightSeconds
   );
@@ -242,6 +246,25 @@ export function MeetingWorkspaceView({
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to delete meeting.');
       setDeleting(false);
+    }
+  };
+
+  const handleTranslationChange = async (target: 'original' | 'en' | 'hi') => {
+    setTranslationLanguage(target);
+    if (target === 'original' || segments.every((segment) => translatedSegments[segment.id])) return;
+    setTranslationBusy(true);
+    setActionError(null);
+    try {
+      const translated = await translateMeetingSegments(meeting.id, target);
+      setTranslatedSegments((current) => ({
+        ...current,
+        ...Object.fromEntries(translated.map((segment) => [segment.id, segment.text])),
+      }));
+    } catch (error) {
+      setTranslationLanguage('original');
+      setActionError(error instanceof Error ? error.message : 'Transcript translation failed.');
+    } finally {
+      setTranslationBusy(false);
     }
   };
 
@@ -851,15 +874,20 @@ export function MeetingWorkspaceView({
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-slate-100">
-                  Original Verbatim Transcript
+                  {translationLanguage === 'original' ? 'Original Verbatim Transcript' : translationLanguage === 'hi' ? 'Hindi Translation' : 'English Translation'}
                 </h2>
                 <p className="text-xs text-slate-400">
                   Word-for-word speech record · Click timestamp to sync
                 </p>
               </div>
-              <span className="font-mono text-xs tabular-nums text-slate-500">
-                {segments.length} turns
-              </span>
+              <div className="flex items-center gap-2">
+                <select aria-label="Transcript language" value={translationLanguage} disabled={translationBusy} onChange={(e) => void handleTranslationChange(e.target.value as 'original' | 'en' | 'hi')} className="rounded-md border border-white/10 bg-[#090B11] px-2 py-1.5 text-[11px] text-slate-300 focus:border-indigo-500 focus:outline-none">
+                  <option value="original">Original</option>
+                  <option value="en">Translate to English</option>
+                  <option value="hi">Translate to Hindi</option>
+                </select>
+                {translationBusy ? <span className="text-[10px] text-indigo-300">Translating…</span> : <span className="font-mono text-xs tabular-nums text-slate-500">{segments.length} turns</span>}
+              </div>
             </div>
 
             <input
@@ -906,7 +934,7 @@ export function MeetingWorkspaceView({
                       </button>
                     </div>
                     <p className="text-sm text-slate-300 leading-relaxed">
-                      {seg.text}
+                      {translationLanguage === 'original' ? seg.text : (translatedSegments[seg.id] || seg.text)}
                     </p>
                   </div>
                 );
